@@ -9,18 +9,39 @@ import { usePan } from "./use-pan";
 import { useBuilderZoom } from "./use-builder-zoom";
 import { ZoomBar } from "./zoom-bar";
 
-/** La zona del lienzo: barra de zoom, ventana con desplazamiento y el lienzo escalado dentro. */
-export function BuilderStage({ state, dispatch }: { state: BuilderState; dispatch: Dispatch<BuilderAction> }) {
+/** La zona del lienzo: barra de zoom, ventana con desplazamiento, el lienzo escalado y barra de estado inferior. */
+export function BuilderStage({
+  state,
+  dispatch,
+  error,
+  onOpenGuide,
+}: {
+  state: BuilderState;
+  dispatch: Dispatch<BuilderAction>;
+  error?: string | null;
+  onOpenGuide?: () => void;
+}) {
   const viewport = useRef<HTMLDivElement>(null);
   const size = useMemo(() => ({ width: state.width, height: state.height }), [state.width, state.height]);
   const zoom = useBuilderZoom(viewport, size);
   const pan = usePan(viewport);
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-col bg-canvas">
+    <div className="flex h-full min-h-0 min-w-0 flex-col bg-canvas">
       <CanvasToolbar
         size={size}
-        zoomBar={<ZoomBar {...zoom} hand={pan.hand} onToggleHand={() => pan.setHand(!pan.hand)} onZoomIn={zoom.zoomIn} onZoomOut={zoom.zoomOut} onFit={zoom.fit} onActualSize={zoom.actualSize} />}
+        zoomBar={
+          <ZoomBar
+            {...zoom}
+            hand={pan.hand}
+            onToggleHand={() => pan.setHand(!pan.hand)}
+            onZoomIn={zoom.zoomIn}
+            onZoomOut={zoom.zoomOut}
+            onFit={zoom.fit}
+            onActualSize={zoom.actualSize}
+            onCenter={zoom.center}
+          />
+        }
       />
 
       <div
@@ -31,17 +52,56 @@ export function BuilderStage({ state, dispatch }: { state: BuilderState; dispatc
         {...pan.handlers}
       >
         <div
-          className="flex min-h-full min-w-full"
-          style={{ width: size.width * zoom.zoom + 2 * VIEW_PADDING, padding: VIEW_PADDING }}
+          className="flex min-h-full min-w-full items-center justify-center"
+          style={{
+            minWidth: Math.max(size.width * zoom.zoom + 2 * VIEW_PADDING, 0),
+            minHeight: Math.max(size.height * zoom.zoom + 2 * VIEW_PADDING, 0),
+            padding: VIEW_PADDING,
+          }}
         >
           {/* La caja ocupa el tamaño ya escalado; el lienzo se dibuja a escala real y se reduce con transform. */}
-          <div className="m-auto shrink-0" style={{ width: size.width * zoom.zoom, height: size.height * zoom.zoom }}>
+          <div className="shrink-0" style={{ width: size.width * zoom.zoom, height: size.height * zoom.zoom }}>
             <div style={{ width: size.width, height: size.height, transform: `scale(${zoom.zoom})`, transformOrigin: "0 0" }}>
               <BuilderCanvas state={state} dispatch={dispatch} />
             </div>
           </div>
         </div>
       </div>
+
+      <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-panel px-3 py-1.5 text-[11px]">
+        {error ? (
+          <div role="alert" className="flex min-w-0 items-center gap-2 text-red-400 font-medium">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span className="truncate">{error}</span>
+          </div>
+        ) : (
+          <div className="flex min-w-0 items-center gap-2.5 text-ink-dim">
+            {onOpenGuide && (
+              <button
+                type="button"
+                onClick={onOpenGuide}
+                className="flex shrink-0 items-center gap-1 rounded border border-accent/40 bg-accent/10 px-2 py-0.5 font-medium text-accent hover:bg-accent/20 cursor-pointer transition-colors"
+              >
+                <span className="font-bold">?</span>
+                <span>Ver combinaciones y atajos</span>
+              </button>
+            )}
+            <span className="hidden lg:inline truncate">
+              Ctrl+Clic: multiselección · Ctrl+D: duplicar · Espacio+arrastrar: mover lienzo
+            </span>
+          </div>
+        )}
+
+        <div className="shrink-0 text-ink-dim tabular-nums">
+          <span>
+            {state.elements.length} {state.elements.length === 1 ? "elemento" : "elementos"} en el lienzo
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -17,7 +17,7 @@ interface ToolItem {
 }
 
 const TOOLS: ToolItem[] = [
-  // Marcos de imagen
+  // Marcos de imagen institucionales
   {
     id: "frame-circle",
     kind: "ellipse",
@@ -26,14 +26,14 @@ const TOOLS: ToolItem[] = [
     desc: "Avatar o foto redonda con recorte",
     badge: "Marco",
     icon: (
-      <div className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-dashed border-sky-400 bg-sky-500/10 text-sky-400">
+      <div className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-dashed border-[#00A7D6] bg-[#E6F6FB] text-[#00A7D6]">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="12" cy="12" r="9" />
           <path d="M12 8v8M8 12h8" />
         </svg>
       </div>
     ),
-    overrides: { width: 130, height: 130, fill: "#e0f2fe", role: "image", frame: true },
+    overrides: { width: 130, height: 130, fill: "#E6F6FB", role: "image", frame: true },
   },
   {
     id: "frame-rect",
@@ -43,14 +43,14 @@ const TOOLS: ToolItem[] = [
     desc: "Foto de tarjeta con bordes curvos",
     badge: "Marco",
     icon: (
-      <div className="flex h-7 w-8 items-center justify-center rounded-lg border-2 border-dashed border-sky-400 bg-sky-500/10 text-sky-400">
+      <div className="flex h-7 w-8 items-center justify-center rounded-lg border-2 border-dashed border-[#00A7D6] bg-[#E6F6FB] text-[#00A7D6]">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="3" y="3" width="18" height="18" rx="3" />
           <path d="M12 8v8M8 12h8" />
         </svg>
       </div>
     ),
-    overrides: { width: 260, height: 160, radius: 12, fill: "#e0f2fe", role: "image", frame: true },
+    overrides: { width: 260, height: 160, radius: 12, fill: "#E6F6FB", role: "image", frame: true },
   },
   {
     id: "frame-square",
@@ -60,33 +60,47 @@ const TOOLS: ToolItem[] = [
     desc: "Miniatura o foto cuadrada 1:1",
     badge: "Marco",
     icon: (
-      <div className="flex h-7 w-7 items-center justify-center rounded-md border-2 border-dashed border-sky-400 bg-sky-500/10 text-sky-400">
+      <div className="flex h-7 w-7 items-center justify-center rounded-md border-2 border-dashed border-[#00A7D6] bg-[#E6F6FB] text-[#00A7D6]">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="4" y="4" width="16" height="16" rx="2" />
         </svg>
       </div>
     ),
-    overrides: { width: 140, height: 140, radius: 16, fill: "#e0f2fe", role: "image", frame: true },
+    overrides: { width: 140, height: 140, radius: 16, fill: "#E6F6FB", role: "image", frame: true },
   },
 
   // Formas básicas
+  {
+    id: "shape-card",
+    kind: "rect",
+    category: "shapes",
+    label: "Tarjeta Base",
+    desc: "Superficie blanca con borde institucional",
+    badge: "Tarjeta",
+    icon: (
+      <div className="flex h-7 w-8 items-center justify-center rounded-md border border-line bg-panel text-ink shadow-2xs">
+        <RectangleIcon />
+      </div>
+    ),
+    overrides: { width: 300, height: 200, fill: "#FFFFFF", radius: 12, role: "container" },
+  },
   {
     id: "shape-container",
     kind: "rect",
     category: "shapes",
     label: "Caja Contenedor",
-    desc: "Fondo para agrupar elementos",
+    desc: "Fondo gris suave para agrupar elementos",
     icon: <RectangleIcon />,
-    overrides: { width: 320, height: 180, fill: "#f8fafc", radius: 12, role: "container" },
+    overrides: { width: 320, height: 180, fill: "#F8FAFC", radius: 12, role: "container" },
   },
   {
     id: "shape-rect",
     kind: "rect",
     category: "shapes",
     label: "Rectángulo",
-    desc: "Figura plana configurable",
+    desc: "Figura institucional celeste",
     icon: <RectangleIcon />,
-    overrides: { width: 140, height: 80, fill: "#cbd5e1", radius: 8 },
+    overrides: { width: 140, height: 80, fill: "#00A7D6", radius: 8 },
   },
   {
     id: "shape-ellipse",
@@ -95,7 +109,7 @@ const TOOLS: ToolItem[] = [
     label: "Círculo / Elipse",
     desc: "Figura circular o elíptica",
     icon: <EllipseIcon />,
-    overrides: { width: 90, height: 90, fill: "#cbd5e1" },
+    overrides: { width: 90, height: 90, fill: "#00A7D6" },
   },
   {
     id: "shape-line",
@@ -108,7 +122,7 @@ const TOOLS: ToolItem[] = [
         <div className="h-0.5 w-full bg-current rounded" />
       </div>
     ),
-    overrides: { width: 260, height: 2, fill: "#cbd5e1" },
+    overrides: { width: 260, height: 2, fill: "#E2E8F0" },
   },
 
   // Texto y Botones
@@ -117,11 +131,11 @@ const TOOLS: ToolItem[] = [
     kind: "text",
     category: "text",
     label: "Título Principal",
-    desc: "Encabezado destacado H1/H2",
+    desc: "Encabezado destacado institucional",
     icon: (
       <span className="font-bold text-sm text-accent">H1</span>
     ),
-    overrides: { width: 260, height: 36, text: "Título del Componente", fontSize: 22, bold: true, role: "heading" },
+    overrides: { width: 260, height: 36, text: "Título del Componente", color: "#0F172A", fontSize: 22, bold: true, role: "heading" },
   },
   {
     id: "text-paragraph",
@@ -130,25 +144,49 @@ const TOOLS: ToolItem[] = [
     label: "Párrafo de Texto",
     desc: "Texto informativo o descriptivo",
     icon: <TextIcon />,
-    overrides: { width: 280, height: 48, text: "Descripción detallada del trámite o servicio municipal.", fontSize: 13, role: "text" },
+    overrides: { width: 280, height: 48, text: "Descripción detallada del trámite o servicio municipal.", color: "#475569", fontSize: 13, role: "text" },
   },
   {
     id: "text-button",
     kind: "rect",
     category: "text",
-    label: "Botón de Acción",
-    desc: "Botón interactivo con llamada",
+    label: "Botón Primario",
+    desc: "Botón celeste institucional GAMC",
     icon: (
-      <div className="flex h-5 w-7 items-center justify-center rounded bg-accent text-[9px] font-bold text-white">
+      <div className="flex h-5 w-7 items-center justify-center rounded bg-[#00A7D6] text-[9px] font-bold text-white">
         CTA
       </div>
     ),
     overrides: {
       width: 160,
       height: 42,
-      fill: "#0d99ff",
+      fill: "#00A7D6",
       radius: 8,
       text: "Iniciar trámite →",
+      color: "#ffffff",
+      bold: true,
+      align: "center",
+      fontSize: 13,
+      role: "button",
+    },
+  },
+  {
+    id: "text-button-sec",
+    kind: "rect",
+    category: "text",
+    label: "Botón Secundario",
+    desc: "Botón morado institucional GAMC",
+    icon: (
+      <div className="flex h-5 w-7 items-center justify-center rounded bg-[#462D81] text-[9px] font-bold text-white">
+        SEC
+      </div>
+    ),
+    overrides: {
+      width: 160,
+      height: 42,
+      fill: "#462D81",
+      radius: 8,
+      text: "Más información",
       color: "#ffffff",
       bold: true,
       align: "center",
@@ -172,9 +210,9 @@ const TOOLS: ToolItem[] = [
     kind: "icon",
     category: "media",
     label: "Ícono SVG",
-    desc: "Ícono vectorial comunal",
+    desc: "Ícono vectorial institucional GAMC",
     icon: <IconGlyph name="star" size={18} />,
-    overrides: { width: 36, height: 36, fontSize: 28, icon: "star", color: "#0d99ff" },
+    overrides: { width: 36, height: 36, fontSize: 28, icon: "star", color: "#00A7D6" },
   },
   {
     id: "media-video",
@@ -216,12 +254,12 @@ export function ElementToolbar({ onAdd }: ElementToolbarProps) {
   });
 
   return (
-    <aside aria-label="Herramientas de elementos" className="flex h-full flex-col border-r border-line bg-panel/30">
-      <div className="border-b border-line p-3">
-        <h3 className="mb-2 text-xs font-semibold text-ink">Elementos y Marcos</h3>
-        
+    <aside aria-label="Herramientas de elementos" className="flex h-full min-h-0 flex-col border-r border-line bg-panel/30">
+      <div className="shrink-0 border-b border-line p-2.5">
+        <h3 className="mb-1.5 text-xs font-semibold text-ink">Elementos y Marcos</h3>
+
         {/* Buscador de herramientas */}
-        <div className="mb-2.5 flex h-7 items-center gap-1.5 rounded-md bg-canvas px-2 text-xs border border-line focus-within:border-accent">
+        <div className="mb-2 flex h-7 items-center gap-1.5 rounded-md bg-canvas px-2 text-xs border border-line focus-within:border-accent">
           <span className="text-ink-dim">⌕</span>
           <input
             type="search"
@@ -232,14 +270,14 @@ export function ElementToolbar({ onAdd }: ElementToolbarProps) {
           />
         </div>
 
-        {/* Filtros de categoría */}
-        <div className="flex flex-wrap gap-1">
+        {/* Filtros de categoría en una sola línea */}
+        <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => setFilter(cat.id)}
-              className={`rounded px-2 py-0.5 text-[10px] font-medium transition-colors cursor-pointer ${
+              className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium transition-colors cursor-pointer ${
                 filter === cat.id
                   ? "bg-accent text-white"
                   : "bg-canvas text-ink-dim hover:bg-hover hover:text-ink"
@@ -251,35 +289,39 @@ export function ElementToolbar({ onAdd }: ElementToolbarProps) {
         </div>
       </div>
 
-      {/* Lista scrolleable de herramientas */}
-      <div className="flex-1 overflow-y-auto p-2.5 flex flex-col gap-1.5">
-        {filtered.map((tool) => (
-          <button
-            key={tool.id}
-            type="button"
-            onClick={() => onAdd(tool.kind, tool.overrides)}
-            className="group flex items-center gap-2.5 rounded-lg border border-line/60 bg-canvas/60 p-2 text-left transition-all hover:border-accent/60 hover:bg-hover hover:shadow-xs cursor-pointer active:scale-[0.98]"
-          >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-panel text-ink transition-colors group-hover:text-accent">
-              {tool.icon}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-medium text-ink truncate">{tool.label}</span>
+      {/* Lista de herramientas en grilla compacta de 2 columnas con scroll interno seguro */}
+      <div className="min-h-0 flex-1 overflow-y-auto p-2.5 space-y-3">
+        <div className="grid grid-cols-2 gap-1.5 content-start">
+          {filtered.map((tool) => (
+            <button
+              key={tool.id}
+              type="button"
+              title={`${tool.label}: ${tool.desc}`}
+              onClick={() => onAdd(tool.kind, tool.overrides)}
+              className="group flex items-center gap-2 rounded-lg border border-line/60 bg-canvas/60 px-2 py-1.5 text-left transition-all hover:border-accent/60 hover:bg-hover hover:shadow-xs cursor-pointer active:scale-[0.97]"
+            >
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-panel text-ink transition-colors group-hover:text-accent">
+                {tool.icon}
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-[11px] font-medium text-ink truncate leading-tight">{tool.label}</span>
                 {tool.badge && (
-                  <span className="rounded bg-sky-500/15 px-1 py-0.2 text-[9px] font-bold text-sky-400">
-                    {tool.badge}
-                  </span>
+                  <span className="block text-[9px] font-semibold text-accent leading-tight">{tool.badge}</span>
                 )}
               </div>
-              <p className="text-[10px] text-ink-dim truncate leading-tight">{tool.desc}</p>
-            </div>
-          </button>
-        ))}
+            </button>
+          ))}
+        </div>
 
         {filtered.length === 0 && (
-          <p className="py-8 text-center text-xs text-ink-dim">No se encontraron elementos</p>
+          <p className="py-6 text-center text-xs text-ink-dim">No se encontraron elementos</p>
         )}
+
+        <div className="rounded-lg border border-dashed border-line bg-canvas/40 p-2 text-[10px] leading-relaxed text-ink-dim">
+          <strong className="text-ink">Combinar piezas:</strong> Suelta textos, marcos o botones sobre una{" "}
+          <span className="text-ink">Tarjeta Base</span> o <span className="text-ink">Contenedor</span> para que se
+          muevan juntos.
+        </div>
       </div>
     </aside>
   );

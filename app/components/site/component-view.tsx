@@ -976,6 +976,15 @@ export function ComponentView({
     return { ...def, elements: visibleElements };
   }, [def, hasOptionElements, visibleElements]);
 
+  const isFullWidthDef =
+    !interaction ||
+    interaction.flow ||
+    interaction.isHeaderOrFooter ||
+    def.category === "sections" ||
+    def.category === "hero" ||
+    def.category === "navigation" ||
+    def.width >= 768;
+
   return (
     <div
       ref={interaction?.gestures?.canvasRef}
@@ -984,9 +993,9 @@ export function ComponentView({
       onPointerCancel={interaction?.gestures?.endDrag}
       {...(hasOptionElements ? { "data-active-option": activeOptionKey } : {})}
       {...(interaction ? { "data-canvas": "", "data-target": targetKey(interaction.blockId, SECTION_KEY) } : {})}
-      className={`w-full relative ${interaction ? "" : "shrink-0"} ${interaction?.classes[SECTION_KEY] ?? ""}`}
+      className={`${isFullWidthDef ? "w-full" : "w-fit mx-auto max-w-full"} relative ${interaction ? "" : "shrink-0"} ${interaction?.classes[SECTION_KEY] ?? ""}`}
       style={{
-        ...(interaction ? {} : { width: def.width }),
+        ...(interaction ? (isFullWidthDef ? {} : { width: def.width, maxWidth: "100%" }) : { width: def.width }),
         minHeight: def.height > 0 ? def.height : undefined,
       }}
     >

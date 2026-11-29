@@ -14,10 +14,10 @@ interface ModalProps {
  * el cierre con Esc y el fondo (::backdrop). Se monta solo mientras está abierto.
  */
 const SIZES = {
-  md: "mt-[10vh] max-w-lg",
-  lg: "mt-[10vh] max-w-4xl",
-  xl: "mt-[10vh] max-w-6xl",
-  full: "mt-[2vh] h-[96vh] w-[98vw] max-w-none",
+  md: "mt-[10vh] mx-auto mb-auto w-full max-w-lg",
+  lg: "mt-[10vh] mx-auto mb-auto w-full max-w-4xl",
+  xl: "mt-[10vh] mx-auto mb-auto w-full max-w-6xl",
+  full: "m-auto h-[96dvh] w-[98vw] max-h-none max-w-none",
 } as const;
 
 export function Modal({ label, size = "md", onClose, children }: ModalProps) {
@@ -43,7 +43,7 @@ export function Modal({ label, size = "md", onClose, children }: ModalProps) {
       aria-label={label}
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className={`mx-auto mb-auto w-full ${SIZES[size]} overflow-hidden rounded-xl border border-line bg-panel p-0 text-ink shadow-2xl backdrop:bg-black/50`}
+      className={`${SIZES[size]} overflow-hidden rounded-xl border border-line bg-panel p-0 text-ink shadow-2xl backdrop:bg-black/50`}
     >
       {children}
     </dialog>

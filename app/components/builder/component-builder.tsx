@@ -8,6 +8,7 @@ import { useSite, useSiteDispatch } from "../site/site-context";
 import type { CanvasElement, ComponentDef, ElementKind } from "../site/types";
 import { Modal } from "../ui/modal";
 import { fitHeight, savedGap } from "./auto-height";
+import { BuilderGuide } from "./builder-guide";
 import { BuilderHeader } from "./builder-header";
 import { initialBuilderState } from "./builder-types";
 import { useBuilderHistory } from "./use-builder-history";
@@ -32,12 +33,20 @@ export function ComponentBuilder({ initial, onClose }: ComponentBuilderProps) {
   const siteDispatch = useSiteDispatch();
   const { state, dispatch, undo, redo, canUndo, canRedo } = useBuilderHistory(initial);
   const [error, setError] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
 
-  // Atajos de teclado para Deshacer (Ctrl+Z) y Rehacer (Ctrl+Y / Ctrl+Mayús+Z)
+  // Atajos de teclado para Deshacer (Ctrl+Z), Rehacer (Ctrl+Y) y Guía (?)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (document.activeElement?.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+      if (e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        setGuideOpen((open) => !open);
+        return;
+      }
+
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
 
       const key = e.key.toLowerCase();
@@ -67,24 +76,18 @@ export function ComponentBuilder({ initial, onClose }: ComponentBuilderProps) {
     if (isComponentNameTaken(components, name, initial?.id)) return setError("Ya existe un componente con ese nombre.");
     if (state.elements.length === 0) return setError("Agrega al menos un elemento o marco al lienzo.");
 
-    // El alto sigue al contenido (quitar o agregar algo al final acorta o alarga la sección) con el aire que ya tenía el
-    // diseño. Si la persona cambió el alto a mano, se respeta tal cual.
-    const heightEditedByHand = state.height !== initialBuilderState(initial).height;
-    const fitted = heightEditedByHand
-      ? { height: state.height, elements: state.elements }
-      : fitHeight(state.elements, { width: state.width, height: state.height }, isEditing && initial ? savedGap(initial) : undefined);
-    const count = fitted.elements.length;
+    const count = state.elements.length;
     siteDispatch({
       type: "component/save",
       component: {
         id: initial?.id ?? newId(),
         name,
-        description: `${count} ${count === 1 ? "elemento" : "elementos"} · ${state.width}×${fitted.height}`,
+        description: `${count} ${count === 1 ? "elemento" : "elementos"} · ${state.width}×${state.height}`,
         category: state.category,
         width: state.width,
-        height: fitted.height,
-        elements: fitted.elements,
-        links: pruneLinks(state.links, fitted.elements),
+        height: state.height,
+        elements: state.elements,
+        links: pruneLinks(state.links, state.elements),
         custom: true,
       },
     });
@@ -93,7 +96,7 @@ export function ComponentBuilder({ initial, onClose }: ComponentBuilderProps) {
 
   return (
     <Modal label="Constructor de componentes" size="full" onClose={onClose}>
-      <div className="flex h-[94vh] flex-col bg-canvas select-none">
+      <div className="flex h-full w-full max-h-full flex-col bg-canvas select-none overflow-hidden">
         <BuilderHeader
           state={state}
           dispatch={dispatch}
@@ -104,47 +107,45 @@ export function ComponentBuilder({ initial, onClose }: ComponentBuilderProps) {
           canRedo={canRedo}
           onUndo={undo}
           onRedo={redo}
+          onOpenGuide={() => setGuideOpen(true)}
           onEdited={() => setError(null)}
           onSave={save}
           onClose={onClose}
         />
 
-        <div className="grid min-h-0 flex-1 grid-cols-[16rem_1fr_20rem] overflow-hidden">
+        <div className="grid min-h-0 flex-1 grid-cols-[16.5rem_1fr_20rem] overflow-hidden">
           <ElementToolbar onAdd={addElement} />
 
-          <BuilderStage state={state} dispatch={dispatch} />
+          <BuilderStage
+            state={state}
+            dispatch={dispatch}
+            error={error}
+            onOpenGuide={() => setGuideOpen(true)}
+          />
 
           <aside aria-label="Propiedades" className="overflow-y-auto border-l border-line bg-panel/30 p-4 shadow-xs">
-            <PropertiesPanel state={state} dispatch={dispatch} newId={newId} />
+            <PropertiesPanel
+              state={state}
+              dispatch={dispatch}
+              newId={newId}
+              onOpenGuide={() => setGuideOpen(true)}
+            />
           </aside>
         </div>
 
-        <footer className="flex items-center justify-between border-t border-line bg-panel/80 px-4 py-2 text-xs">
-          {error ? (
-            <div role="alert" className="flex items-center gap-2 text-red-400 font-medium">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-              <span>{error}</span>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-dim">
-              <span className="font-semibold text-ink">Atajos útiles:</span>
-              <span className="rounded bg-canvas border border-line px-1.5 py-0.5 text-accent font-medium">Ctrl + Z / Ctrl + Y: Deshacer / Rehacer</span>
-              <span className="rounded bg-canvas border border-line px-1.5 py-0.5">Supr: Eliminar</span>
-              <span className="rounded bg-canvas border border-line px-1.5 py-0.5">Flechas: 1px (Shift: 10px)</span>
-              <span className="rounded bg-canvas border border-line px-1.5 py-0.5">Alt: Libre de acople</span>
-              <span className="rounded bg-canvas border border-line px-1.5 py-0.5">Ctrl + rueda: Zoom</span>
-              <span className="rounded bg-canvas border border-line px-1.5 py-0.5">Espacio + arrastrar: Mover lienzo</span>
-            </div>
-          )}
-
-          <div className="text-[11px] text-ink-dim">
-            <span>{state.elements.length} {state.elements.length === 1 ? "elemento" : "elementos"} en el lienzo</span>
-          </div>
-        </footer>
+        {guideOpen && (
+          <BuilderGuide
+            onClose={() => setGuideOpen(false)}
+            onLoadPreset={(templateId) =>
+              dispatch({
+                type: "template",
+                templateId,
+                nextId: newId,
+                pageIds: pages.map((page) => page.id),
+              })
+            }
+          />
+        )}
       </div>
     </Modal>
   );

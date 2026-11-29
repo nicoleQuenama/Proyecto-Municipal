@@ -17,12 +17,13 @@ interface BuilderHeaderProps {
   canRedo?: boolean;
   onUndo?: () => void;
   onRedo?: () => void;
+  onOpenGuide?: () => void;
   onEdited: () => void;
   onSave: () => void;
   onClose: () => void;
 }
 
-/** La cabecera del constructor: título, nombre, categoría, dimensiones y botones de acción. */
+/** La cabecera del constructor: título, nombre, categoría, dimensiones, guía y botones de acción. */
 export function BuilderHeader({
   state,
   dispatch,
@@ -31,12 +32,13 @@ export function BuilderHeader({
   canRedo = false,
   onUndo,
   onRedo,
+  onOpenGuide,
   onEdited,
   onSave,
   onClose,
 }: BuilderHeaderProps) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-panel px-5 py-3 shadow-xs">
+    <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line bg-panel px-4 py-2.5 shadow-xs">
       <div className="flex items-center gap-3">
         {/* Título de la herramienta */}
         <div className="flex items-center gap-2 pr-3 border-r border-line">
@@ -67,7 +69,7 @@ export function BuilderHeader({
               dispatch({ type: "meta", patch: { name: e.target.value } });
               onEdited();
             }}
-            className="h-9 w-64 rounded-lg border border-line bg-canvas px-3 text-xs font-medium text-ink outline-none placeholder:text-ink-dim focus:border-accent focus:ring-1 focus:ring-accent"
+            className="h-8 w-56 rounded-lg border border-line bg-canvas px-3 text-xs font-medium text-ink outline-none placeholder:text-ink-dim focus:border-accent focus:ring-1 focus:ring-accent"
           />
         </div>
 
@@ -92,6 +94,18 @@ export function BuilderHeader({
 
       {/* Botones de acción */}
       <div className="flex items-center gap-2">
+        {onOpenGuide && (
+          <button
+            type="button"
+            onClick={onOpenGuide}
+            title="Ver guía de combinaciones y atajos de teclado (?)"
+            className="flex h-8 items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 px-2.5 text-xs font-medium text-accent hover:bg-accent/20 cursor-pointer transition-colors"
+          >
+            <span className="font-bold">?</span>
+            <span>Guía y atajos</span>
+          </button>
+        )}
+
         {/* Deshacer y Rehacer */}
         <div className="flex items-center gap-1 border-r border-line pr-2 mr-1">
           <button

@@ -126,18 +126,23 @@ export function BuilderCanvas({ state, dispatch }: BuilderCanvasProps) {
         </p>
       )}
 
-      {state.elements.length === 0 && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center text-slate-400">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="opacity-40">
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <path d="M12 8v8M8 12h8" />
-          </svg>
-          <p className="text-xs font-medium text-slate-500">Lienzo en blanco</p>
-          <p className="text-[11px] max-w-[220px] text-slate-400 leading-relaxed">
-            Agrega marcos, formas, textos o botones desde la barra izquierda para diseñar tu componente.
-          </p>
-        </div>
-      )}
+      {state.elements.length === 0 &&
+        (state.height < 130 || state.width < 220 ? (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-2 text-center text-slate-400">
+            <span className="text-[11px] font-medium text-slate-500 truncate">+ Agrega elementos</span>
+          </div>
+        ) : (
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center text-slate-400">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="opacity-40">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M12 8v8M8 12h8" />
+            </svg>
+            <p className="text-xs font-medium text-slate-500">Lienzo en blanco</p>
+            <p className="text-[11px] max-w-[220px] text-slate-400 leading-relaxed">
+              Agrega marcos, formas, textos o botones desde la barra izquierda para diseñar tu componente.
+            </p>
+          </div>
+        ))}
     </div>
   );
 }

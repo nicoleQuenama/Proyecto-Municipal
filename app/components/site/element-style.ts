@@ -122,14 +122,21 @@ export function elementBaseCss(
           : gridConfig.desktopCols
       : null;
 
+  const isFullWidth =
+    flow ||
+    navWide ||
+    def.category === "sections" ||
+    def.category === "hero" ||
+    def.category === "navigation" ||
+    def.width >= 768;
+
   const rules = [
     rule(section, [
       "position: relative",
       "flex-shrink: 0",
-      ...(flow || navWide || def.width >= 600 || !def.drawn
-        ? ["min-width: 0", "width: 100%"]
-        : [`width: ${def.width}px`, `height: ${def.height}px`]),
-      ...(navWide || def.width >= 600 || !def.drawn ? [`min-height: ${def.height}px`] : []),
+      ...(isFullWidth
+        ? ["min-width: 0", "width: 100%", `min-height: ${def.height}px`]
+        : [`width: ${def.width}px`, `height: ${def.height}px`, `min-height: ${def.height}px`, "max-width: 100%", "margin-inline: auto"]),
     ]),
     ...(cols !== null
       ? [
@@ -142,7 +149,7 @@ export function elementBaseCss(
     ...def.elements.map((element) => {
       // Una figura rectangular o imagen de fondo sin texto ni contenedor padre que cubra toda la sección es un backdrop.
       const isBackdropElement =
-        (navWide || !def.drawn || def.width >= 600) &&
+        isFullWidth &&
         (element.kind === "rect" || element.kind === "image") &&
         !element.text &&
         !element.parentId &&

@@ -10,7 +10,7 @@ import type { ComponentCategory, ComponentDef } from "./types";
 export const CATEGORY_LABELS: Record<BlockTarget, string> = {
   navigation: "Navegación",
   sections: "Secciones",
-  cards: "Cards",
+  cards: "Tarjetas",
   buttons: "Botones",
   hero: "Hero / CTA",
 };

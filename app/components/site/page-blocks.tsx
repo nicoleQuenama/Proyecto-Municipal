@@ -456,6 +456,18 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
     },
   };
 
+  const isFullWidthBlock =
+    flow ||
+    pureCode ||
+    stretches(block.box?.span) ||
+    autoFill ||
+    isHeaderOrFooter ||
+    bleeds ||
+    def.category === "sections" ||
+    def.category === "hero" ||
+    def.category === "navigation" ||
+    (def.width ?? 0) >= 768;
+
   return (
     <div
       ref={ref}
@@ -472,10 +484,10 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
       className={`group ${placement ? "absolute" : "relative"} ${move.dragging ? "z-50" : ""} ${limited && permissionLocked ? "opacity-40 saturate-50" : ""} ${limited && !permissionLocked ? "outline-2 outline-dashed outline-accent/70 outline-offset-2" : ""} ${
         customClasses(block, SECTION_KEY, def).includes("w-fit")
           ? "w-fit"
-          : flow || pureCode || stretches(block.box?.span) || autoFill || isHeaderOrFooter || bleeds || !placement
+          : isFullWidthBlock
             ? "w-full"
             : "w-fit"
-      } ${customClasses(block, SECTION_KEY, def).includes("mx-auto") ? "mx-auto" : ""} max-w-full ${
+      } ${customClasses(block, SECTION_KEY, def).includes("mx-auto") || !isFullWidthBlock ? "mx-auto" : ""} max-w-full ${
         (selected && selectedElementId === null) || (editing && selectedBlockIds?.includes(block.id))
           ? isBlockLocked
             ? "ring-2 ring-amber-500/80"
@@ -491,6 +503,7 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
         ...marginSides(block.box?.marginY !== undefined ? `${block.box.marginY}px 0` : box.margin),
         // Una sección que pasó de «libre» a «flujo» conserva su separación de lo de arriba (solo en flujo: colocada, movería su posición).
         ...(!placement && block.box?.marginTop !== undefined ? { marginTop: `${block.box.marginTop}px` } : {}),
+        ...(!placement && !isFullWidthBlock ? { width: `${def.width}px`, maxWidth: "100%", marginInline: "auto" } : {}),
         paddingTop: block.box?.paddingY !== undefined ? `${block.box.paddingY}px` : undefined,
         paddingBottom: block.box?.paddingY !== undefined ? `${block.box.paddingY}px` : undefined,
         ...(block.box?.blend ? { mixBlendMode: block.box.blend } : {}),
@@ -529,7 +542,7 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
         // Fuera de la edición (vista previa) lo que sobresale por los lados se recorta (no se desplaza): así un efecto que mueve o agranda
         // la sección no hace aparecer barras de desplazamiento.
         // Un bloque de código va sin relleno: lo que se mide (y lo que redimensionan las manijas) es la caja del iframe.
-        className={`max-w-full ${pureCode ? "p-0" : isHeaderOrFooter || bleeds || !placement ? "p-0 w-full" : customClasses(block, SECTION_KEY, def).includes("w-fit") ? "p-1 w-fit" : "p-1"} ${mode === "preview" ? "overflow-x-clip" : ""}`}
+        className={`max-w-full ${pureCode ? "p-0" : isHeaderOrFooter || bleeds ? "p-0 w-full" : isFullWidthBlock ? "p-0 w-full" : "p-0 w-fit mx-auto"} ${mode === "preview" ? "overflow-x-clip" : ""}`}
         style={{
           // Un componente que ya ocupa todo el ancho de la hoja va sin relleno: con él se correría y se saldría por la derecha.
           padding: isHeaderOrFooter || bleeds || pureCode || !placement || (view?.width ?? 0) >= available ? 0 : box.padding,
@@ -537,9 +550,11 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
           borderRadius: isHeaderOrFooter || bleeds || stretches(block.box?.span) ? 0 : (boxRadius(block.box?.radius, resolve) ?? box.borderRadius),
           ...(customClasses(block, SECTION_KEY, def).includes("w-fit")
             ? { width: "fit-content" }
-            : isHeaderOrFooter || bleeds || !placement
-              ? { width: "100%", display: "block" }
-              : spanStyle(autoFill ? "width" : block.box?.span, placement !== undefined && !placement.fixed, fullPage)),
+            : !isFullWidthBlock
+              ? { width: `${def.width}px`, maxWidth: "100%", marginInline: "auto" }
+              : isHeaderOrFooter || bleeds || !placement
+                ? { width: "100%", display: "block" }
+                : spanStyle(autoFill ? "width" : block.box?.span, placement !== undefined && !placement.fixed, fullPage)),
           ...(hasBackground(backdrop) ? { position: "relative", isolation: "isolate" } : {}),
         }}
       >

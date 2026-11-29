@@ -30,7 +30,7 @@ export function ElementProperties({ element, state, dispatch, newId }: ElementPr
     <div className="flex flex-col gap-3">
       <h3 className="text-[11px] font-semibold tracking-wider text-ink-dim uppercase">{traits.label}</h3>
 
-      <Field label="Rol (qué reglas de Apariencia sigue)">
+      <Field label="Tipo / Rol institucional">
         <select
           value={element.role}
           onChange={(e) => patch({ role: e.target.value as CanvasElement["role"] })}
@@ -40,9 +40,13 @@ export function ElementProperties({ element, state, dispatch, newId }: ElementPr
             <option key={value} value={value}>{label}</option>
           ))}
         </select>
-        {element.role !== "none" && (
-          <span className="text-[11px] leading-snug">
-            En la página, este elemento usa las reglas de «{ROLE_LABELS[element.role]}». Aquí ves sus valores propios.
+        {element.role !== "none" ? (
+          <span className="text-[11px] leading-snug text-ink-dim">
+            En la página municipal, este elemento adoptará la semántica y reglas de «{ROLE_LABELS[element.role]}».
+          </span>
+        ) : (
+          <span className="text-[11px] leading-snug text-ink-dim">
+            Elemento visual libre sin rol semántico asignado.
           </span>
         )}
       </Field>

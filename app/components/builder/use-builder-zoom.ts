@@ -45,6 +45,18 @@ export function useBuilderZoom(viewport: RefObject<HTMLDivElement | null>, canva
     canvasRef.current = canvas;
   });
 
+  const center = useCallback(() => {
+    const box = viewport.current;
+    if (!box) return;
+    requestAnimationFrame(() => {
+      box.scrollTo({
+        left: Math.max(0, (box.scrollWidth - box.clientWidth) / 2),
+        top: Math.max(0, (box.scrollHeight - box.clientHeight) / 2),
+        behavior: "smooth",
+      });
+    });
+  }, [viewport]);
+
   const fit = useCallback(() => {
     const box = viewport.current;
     if (!box) return;
@@ -53,7 +65,13 @@ export function useBuilderZoom(viewport: RefObject<HTMLDivElement | null>, canva
     current.current = target;
     setFitted(true);
     setZoomState(target);
-    box.scrollTo(0, 0);
+    requestAnimationFrame(() => {
+      if (!box) return;
+      box.scrollTo({
+        left: Math.max(0, (box.scrollWidth - box.clientWidth) / 2),
+        top: Math.max(0, (box.scrollHeight - box.clientHeight) / 2),
+      });
+    });
   }, [viewport]);
 
   useLayoutEffect(() => {
@@ -65,7 +83,7 @@ export function useBuilderZoom(viewport: RefObject<HTMLDivElement | null>, canva
     box.scrollTop = scrollAfterZoom(box.scrollTop, from.y, from.from, zoom, VIEW_PADDING);
   }, [zoom, viewport]);
 
-  // Ajustado: sigue a la ventana cuando cambia de tamaño.
+  // Ajustado: sigue a la ventana cuando cambia de tamaño y mantiene centrado el lienzo.
   useEffect(() => {
     const box = viewport.current;
     if (!box) return;
@@ -74,6 +92,13 @@ export function useBuilderZoom(viewport: RefObject<HTMLDivElement | null>, canva
       const target = fitScale({ width: box.clientWidth, height: box.clientHeight }, canvasRef.current);
       current.current = target;
       setZoomState(target);
+      requestAnimationFrame(() => {
+        if (!box) return;
+        box.scrollTo({
+          left: Math.max(0, (box.scrollWidth - box.clientWidth) / 2),
+          top: Math.max(0, (box.scrollHeight - box.clientHeight) / 2),
+        });
+      });
     };
     refit();
     const observer = new ResizeObserver(refit);
@@ -114,6 +139,7 @@ export function useBuilderZoom(viewport: RefObject<HTMLDivElement | null>, canva
     zoom,
     fitted,
     fit,
+    center,
     zoomIn: () => setZoomAt(stepZoom(current.current, 1)),
     zoomOut: () => setZoomAt(stepZoom(current.current, -1)),
     actualSize: () => setZoomAt(1),
