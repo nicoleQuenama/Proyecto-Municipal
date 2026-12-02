@@ -18,6 +18,7 @@ const TOKENS: Record<string, Token> = {
     const max = Number(arg);
     return String(max > 0 ? ((dayOfYear(now) - 1) % max) + 1 : dayOfYear(now));
   },
+  year: (_arg, now) => String(now.getFullYear()),
   today: (_arg, now) => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
   // Un entero entre dos números: {random:1-1025}.
   random: (arg) => {
@@ -31,6 +32,9 @@ const TOKENS: Record<string, Token> = {
   // La paginación de la sección que usa la fuente (ver `pagingParams`): el servidor entrega solo la página que se ve.
   page: (_arg, _now, params) => params[PAGING_KEYS.page] ?? "1",
   offset: (_arg, _now, params) => params[PAGING_KEYS.offset] ?? "0",
+  // Lo escrito en la caja de búsqueda de la sección. Sin nada escrito vale lo que va tras los dos puntos
+  // ({search:year} = el año de hoy, para que la lista abra por lo más reciente; {search:} = vacío).
+  search: (arg, now, params) => params[PAGING_KEYS.query] || (arg === "year" ? String(now.getFullYear()) : arg),
   limit: (_arg, _now, params) => params[PAGING_KEYS.limit] ?? String(FIRST_PAGE.size),
 };
 
@@ -48,6 +52,8 @@ export const TOKEN_HELP: { token: string; text: string }[] = [
   { token: "{random:1-1025}", text: "Un número al azar entre dos valores" },
   { token: "{page}", text: "La página que se ve (1, 2, 3…): la API entrega solo esa página" },
   { token: "{offset}", text: "Cuántos elementos saltar: (página − 1) × tamaño de página" },
+  { token: "{year}", text: "El año de hoy (2026)" },
+  { token: "{search}", text: "Lo que se escribe en la caja de búsqueda de la sección (actívala en «Paginación»); {search:year} usa el año de hoy mientras no se escriba nada" },
   { token: "{limit}", text: "Cuántos elementos trae cada página" },
   { token: "{param:id}", text: "El parámetro de la página dinámica en pantalla (ruta /pokemon/:id)" },
 ];

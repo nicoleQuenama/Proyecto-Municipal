@@ -12,7 +12,7 @@ import { useDataDrop } from "../data-sources/use-data-drop";
 import type { DataRef } from "../data-sources/types";
 import { useBehaviors } from "../behaviors/use-behaviors";
 import { LinkHandle } from "../navigation/link-handle";
-import { elementLabel, isCurrentPageLink, isLinkable, linkLabel } from "../navigation/links";
+import { elementLabel, isCurrentPageLink, isLinkable, linkLabel, normalizeExternalUrl } from "../navigation/links";
 import type { ElementRef, LinkTarget, NavMode, Point } from "../navigation/types";
 import type { Device } from "../responsive/devices";
 import { IconGlyph } from "../icons/icon-glyph";
@@ -309,12 +309,16 @@ function PositionedElement({
   const [dropIndicator, setDropIndicator] = useState<"before" | "after" | null>(null);
   const [mediaOver, setMediaOver] = useState(false);
   const currentPage = useCurrentPage();
-  const activeLink = isCurrentPageLink(interaction?.links[element.id], currentPage?.id);
+  // El «enlace activo» solo marca textos sueltos del menú: un botón (con relleno) conserva su color.
+  const hasFill = !!element.fill && element.fill !== "transparent" && element.fill !== "none";
+  const activeLink = !hasFill && isCurrentPageLink(interaction?.links[element.id], currentPage?.id);
 
   const box: CSSProperties = { left: element.x, top: element.y, width: shown.width, height: shown.height };
   // Un dato que cambia el ancho, el alto o el color se pinta en el contenedor (ahí está el CSS base).
   const boundStyle = boundBoxStyle(element, shown);
-  const link = interaction?.links[element.id];
+  // Un dato enlazado como «Enlace» manda sobre el enlace fijo del elemento.
+  const dynamicUrl = shown.href ? normalizeExternalUrl(shown.href) : null;
+  const link = dynamicUrl ? ({ kind: "external", url: dynamicUrl, newTab: true } as const) : interaction?.links[element.id];
   const custom = interaction?.classes[element.id] ?? "";
   const target = interaction ? targetKey(interaction.blockId, element.id) : undefined;
 
@@ -427,7 +431,8 @@ function PositionedElement({
                 }),
           ...(activeLink
             ? {
-                color: "var(--color-primario, #00A7D6)",
+                // En el encabezado el fondo ya es el color primario: la opción activa va en blanco y subrayada.
+                color: interaction?.isHeaderOrFooter ? "#FFFFFF" : "var(--color-primario, #00A7D6)",
                 fontWeight: 700,
                 textDecoration: "underline",
                 textDecorationThickness: 2,

@@ -57,7 +57,9 @@ export function CodeFrame({
   const [autoHeight, setAutoHeight] = useState(minHeight);
   // El alto elegido es un mínimo: nunca queda más bajo que el contenido, o el iframe mostraría su propia barra de scroll.
   const height = Math.max(fixedHeight ?? 0, autoHeight);
-  const srcDoc = useMemo(() => buildSrcDoc(code, libraries, origin, shared), [code, libraries, origin, shared]);
+  // El señalador (caja morada con etiqueta) solo existe en el editor de código; en el lienzo y en «Probar» no estorba.
+  const inspect = onElement !== undefined || highlight !== undefined;
+  const srcDoc = useMemo(() => buildSrcDoc(code, libraries, origin, shared, inspect), [code, libraries, origin, shared, inspect]);
 
   // Los avisos llegan del iframe y se reparten a quien los pida, sin volver a suscribirse en cada edición.
   const listeners = useRef({ onConsole, onElement, sink });

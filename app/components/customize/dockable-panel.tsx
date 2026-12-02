@@ -201,7 +201,7 @@ export function DockablePanel({
       <aside
         ref={panelRef}
         aria-label="Barra de propiedades plegada"
-        className="relative my-3 mr-3 flex w-12 shrink-0 flex-col items-center self-stretch overflow-hidden rounded-xl border border-line bg-panel text-ink shadow-2xl py-2 transition-[width] duration-150"
+        className="relative my-3 mr-3 flex w-12 shrink-0 flex-col items-center self-stretch overflow-hidden rounded-xl border border-line bg-panel text-ink shadow-lg py-2 transition-[width] duration-150"
       >
         {/* Botón superior para expandir (« como en Illustrator) */}
         <button
@@ -281,7 +281,7 @@ export function DockablePanel({
           width: "280px",
           zIndex: 40,
         }}
-        className="flex h-10 select-none items-center gap-1.5 rounded-full border border-line bg-panel px-3 text-ink shadow-2xl backdrop-blur-md animate-in fade-in zoom-in-95 duration-100"
+        className="flex h-10 select-none items-center gap-1.5 rounded-full border border-line bg-panel px-3 text-ink shadow-lg animate-in fade-in zoom-in-95 duration-100"
       >
         <div
           onPointerDown={onHeaderPointerDown}
@@ -358,7 +358,7 @@ export function DockablePanel({
       ref={panelRef}
       aria-label="Panel de propiedades"
       style={containerStyle}
-      className={`flex flex-col overflow-hidden rounded-xl border border-line bg-panel text-ink shadow-2xl transition-[width] duration-75 ${
+      className={`flex flex-col overflow-hidden rounded-xl border border-line bg-panel text-ink shadow-lg transition-[width] duration-75 ${
         isDocked
           ? "relative my-3 mr-3 shrink-0 self-stretch"
           : "backdrop-blur-md animate-in fade-in zoom-in-95 duration-100"

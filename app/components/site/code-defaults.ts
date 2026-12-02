@@ -6,9 +6,9 @@ export const CODE_COMPONENT_ID = "code-block";
 /** El código con el que empieza un bloque nuevo: un ejemplo mínimo con Tailwind y un script. */
 export const DEFAULT_CODE: CodeSource = {
   tailwind: true,
-  html: `<section class="rounded-2xl bg-slate-900 p-8 text-white">
+  html: `<section class="rounded-lg bg-[#0F172A] p-8 text-white">
   <h2 class="text-2xl font-bold">Tu código aquí</h2>
-  <p class="mt-2 text-slate-300">Escribe HTML, CSS, Tailwind y TypeScript.</p>
+  <p class="mt-2 text-white/80">Escribe HTML, CSS, Tailwind y TypeScript.</p>
   <button id="saludar" class="mt-4 rounded-lg bg-sky-500 px-4 py-2 font-semibold hover:bg-sky-400 cursor-pointer">
     Pulsa
   </button>

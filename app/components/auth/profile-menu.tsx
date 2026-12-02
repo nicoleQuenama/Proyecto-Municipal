@@ -53,7 +53,7 @@ export function ProfileMenu() {
         <div
           role="menu"
           aria-label="Menú de perfil"
-          className="absolute top-full right-0 z-50 mt-2 w-72 overflow-hidden rounded-xl border border-line bg-panel shadow-2xl"
+          className="absolute top-full right-0 z-50 mt-2 w-72 overflow-hidden rounded-xl border border-line bg-panel shadow-lg"
         >
           <div className="flex items-center gap-3 border-b border-line bg-canvas/50 p-4">
             <Avatar user={currentUser} large />

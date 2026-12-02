@@ -61,3 +61,41 @@ describe("parámetros de la página ({param:x})", () => {
     expect(requestKey(source, { id: "1" })).not.toBe(requestKey(source, { id: "2" }));
   });
 });
+
+describe("buildBody (POST)", () => {
+  it("manda los parámetros como cuerpo JSON con su tipo y no los pone en la URL", async () => {
+    const { buildBody, buildUrl } = await import("./build-request");
+    const source = { url: "https://x.test/api", method: "POST" as const, query: [{ key: "slug", value: "inicio" }, { key: "page", value: "2" }] };
+    expect(buildBody(source)).toBe('{"slug":"inicio","page":2}');
+    expect(buildUrl(source)).toBe("https://x.test/api");
+  });
+  it("un GET no lleva cuerpo", async () => {
+    const { buildBody } = await import("./build-request");
+    expect(buildBody({ method: "GET", query: [{ key: "a", value: "1" }] })).toBeUndefined();
+  });
+});
+
+describe("{search} (caja de búsqueda de la sección)", () => {
+  it("viaja en el cuerpo de un POST y es vacío si nadie escribió", async () => {
+    const { buildBody } = await import("./build-request");
+    const { pagingParams } = await import("./paging");
+    const source = { method: "POST" as const, query: [{ key: "page", value: "{page}" }, { key: "search", value: "{search}" }] };
+    expect(buildBody(source, new Date(), pagingParams({ page: 2, size: 10 }, "tránsito"))).toBe('{"page":2,"search":"tránsito"}');
+    expect(buildBody(source, new Date(), pagingParams({ page: 1, size: 10 }))).toBe('{"page":1,"search":""}');
+  });
+  it("en una URL GET se codifica", () => {
+    expect(buildUrl({ url: "https://x.test/api?q={search}", query: [] }, new Date(), { $query: "a b" })).toBe("https://x.test/api?q=a%20b");
+  });
+});
+
+describe("{year} y {search:valor}", () => {
+  it("el año de hoy", () => {
+    expect(expandTokens("{year}", new Date(2026, 5, 1))).toBe("2026");
+  });
+  it("sin nada escrito usa el valor por defecto y lo escrito lo reemplaza", () => {
+    const now = new Date(2026, 5, 1);
+    expect(expandTokens("{search:year}", now)).toBe("2026");
+    expect(expandTokens("{search:ley}", now)).toBe("ley");
+    expect(expandTokens("{search:year}", now, { $query: "tránsito" })).toBe("tránsito");
+  });
+});

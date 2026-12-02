@@ -65,7 +65,7 @@ describe("block actions", () => {
     expect(locked.pages[0].blocks[0].locked).toBe(true);
 
     // Toggle lock to false
-    let unlocked = siteReducer(locked, { type: "block/lock", pageId: "p1", blockId: "b1" });
+    const unlocked = siteReducer(locked, { type: "block/lock", pageId: "p1", blockId: "b1" });
     expect(unlocked.pages[0].blocks[0].locked).toBe(false);
 
     // Explicit lock false/true
