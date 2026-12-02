@@ -15,7 +15,7 @@ export type BehaviorAction =
   | { kind: "navigate"; pageId: string; transition?: Transition }
   | { kind: "animate"; effect: EffectName; seconds: number }
   | { kind: "count"; from: number; to: number; seconds: number; suffix: string }
-  | { kind: "toast"; message: string; tone: NoticeTone; place: NoticePlace; seconds: number }
+  | { kind: "toast"; message: string; tone: NoticeTone; place: NoticePlace; seconds: number; image?: string; url?: string; label?: string }
   | { kind: "dialog"; title: string; message: string; button: string }
   | { kind: "slide"; targetKey: string; to: "prev" | "next" | "start" | "end" }
   | { kind: "submit"; url: string; message: string }

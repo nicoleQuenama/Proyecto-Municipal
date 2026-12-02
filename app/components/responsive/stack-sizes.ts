@@ -22,6 +22,13 @@ const keepAspect = (el: CanvasElement, width: number): Fit => {
   return { width: w, height: Math.round((el.height * w) / el.width) };
 };
 
+/** Una foto o ilustración (no un logo ni un ícono) ocupa todo el ancho disponible: en una tarjeta apilada no queda chica y descentrada. */
+const PHOTO_MIN_WIDTH = 120;
+const photo = (el: CanvasElement, width: number): Fit => {
+  if (el.width < PHOTO_MIN_WIDTH || el.width <= 0) return keepAspect(el, width);
+  return { width, height: Math.round((el.height * width) / el.width) };
+};
+
 /** Textos y rectángulos llenan el ancho; el alto crece solo si el texto necesita más líneas. */
 const fillWidth = (el: CanvasElement, width: number): Fit => ({
   width,
@@ -44,7 +51,7 @@ export const FIT: Record<ElementKind, (el: CanvasElement, width: number) => Fit>
       : fillWidth(el, width);
   },
   text: fillWidth,
-  image: keepAspect,
+  image: photo,
   video: keepAspect,
   ellipse: keepAspect,
   triangle: keepAspect,
