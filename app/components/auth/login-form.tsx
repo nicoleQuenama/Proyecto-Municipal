@@ -43,7 +43,7 @@ export function LoginForm() {
       <div className="relative grid min-h-dvh lg:grid-cols-[minmax(0,1.15fr)_minmax(26rem,0.85fr)]">
         <LoginBrandPanel />
 
-        <section className="flex min-h-dvh items-center justify-center border-line/40 bg-canvas/60 px-5 py-10 backdrop-blur-sm sm:px-8 lg:border-l lg:px-12">
+        <section className="flex min-h-dvh items-center justify-center border-line/40 bg-canvas px-5 py-10 sm:px-8 lg:border-l lg:px-12">
           <div className="w-full max-w-sm">
             <LoginIntro />
 
@@ -76,7 +76,7 @@ export function LoginForm() {
               <button
                 type="submit"
                 disabled={pending}
-                className="mt-1 flex h-11 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-accent to-[#6f7bff] text-sm font-semibold text-white shadow-lg shadow-accent/25 transition-[filter,transform] hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                className="mt-1 flex h-11 items-center justify-center gap-2 rounded-md bg-accent text-sm font-semibold text-white transition-colors hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
                 {pending && (
                   <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />

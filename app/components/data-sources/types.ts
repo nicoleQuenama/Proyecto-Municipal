@@ -49,10 +49,12 @@ export interface RepeatPaging {
   accent?: string;
   /** Redondeo de los botones (px). */
   radius?: number;
+  /** Texto de ayuda de la caja de búsqueda sobre la lista; sin él no hay caja. Lo escrito viaja en `{search}`. */
+  search?: string;
 }
 
 /** Qué parte de un elemento llena el dato. */
-export type BoundField = "text" | "src" | "fill" | "color" | "width" | "height";
+export type BoundField = "text" | "src" | "href" | "fill" | "color" | "width" | "height";
 
 /** Una clave de una fuente (`articles[0].title`), vacía = la respuesta entera. */
 export interface DataRef {

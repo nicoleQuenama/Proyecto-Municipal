@@ -61,6 +61,17 @@ export function PagingControls({ pageId, block }: { pageId: string; block: Block
               <span className="text-[11px]">Vacío: hay más páginas mientras la API siga devolviendo elementos.</span>
             </label>
           )}
+          <label className="flex flex-col gap-1 text-ink-dim">
+            Caja de búsqueda (texto de ayuda)
+            <input
+              type="text"
+              aria-label="Texto de la caja de búsqueda"
+              placeholder="Vacío: sin buscador. Usa {search} en la fuente"
+              value={paging.search ?? ""}
+              onChange={(e) => change({ search: e.target.value || undefined })}
+              className={field}
+            />
+          </label>
           <label className="flex items-center gap-2 text-ink-dim">
             <input
               type="checkbox"

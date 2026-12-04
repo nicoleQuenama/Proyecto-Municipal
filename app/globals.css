@@ -92,8 +92,8 @@
 
 /* La línea del elemento que se eligió en la vista previa del editor de código. */
 .editor-picked-line {
-  background: rgba(99, 102, 241, 0.22);
-  box-shadow: inset 3px 0 0 #6366f1;
+  background: rgba(0, 167, 214, 0.2);
+  box-shadow: inset 3px 0 0 #00A7D6;
 }
 
 html {

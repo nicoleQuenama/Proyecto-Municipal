@@ -26,7 +26,7 @@ export function FloatingField({
   const floating = focused || value.length > 0;
 
   return (
-    <label className="group relative flex h-14 items-center gap-2.5 rounded-xl border border-line bg-canvas/70 px-3 transition-[border-color,box-shadow,background-color] duration-200 focus-within:border-accent/70 focus-within:bg-canvas focus-within:ring-2 focus-within:ring-accent/20">
+    <label className="group relative flex h-14 items-center gap-2.5 rounded-md border border-line bg-canvas px-3 transition-[border-color,box-shadow,background-color] duration-200 focus-within:border-accent/70 focus-within:ring-1 focus-within:ring-accent">
       <span className={`shrink-0 transition-colors duration-200 ${focused ? "text-accent" : "text-ink-dim"}`}>
         {icon}
       </span>

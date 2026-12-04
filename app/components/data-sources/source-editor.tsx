@@ -28,7 +28,7 @@ export function SourceEditor({ source, onChange, onRemove }: SourceEditorProps) 
         <input aria-label="URL" placeholder="https://apiejemplo.com/noticias" value={source.url} onChange={(e) => set({ url: e.target.value })} className={fieldClass} />
       </div>
       <TokenHelp />
-      <PairsEditor label="Parámetros (query)" keyPlaceholder="clave" pairs={source.query} onChange={(query) => set({ query })} />
+      <PairsEditor label={source.method === "POST" ? "Cuerpo (JSON)" : "Parámetros (query)"} keyPlaceholder="clave" pairs={source.query} onChange={(query) => set({ query })} />
       <PairsEditor label="Cabeceras" keyPlaceholder="Authorization" pairs={source.headers} onChange={(headers) => set({ headers })} />
       <label className="flex flex-col gap-1 text-[11px] text-ink-dim">
         Código opcional (TypeScript)

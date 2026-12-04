@@ -89,8 +89,11 @@ export const ACTIONS: { [K in ActionKind]: ActionDef<K> } = {
       { key: "tone", label: "Estilo del aviso", type: "select", options: Object.entries(TONE_LABELS).map(([value, label]) => ({ value, label })) },
       { key: "place", label: "Dónde aparece", type: "select", options: Object.entries(PLACE_LABELS).map(([value, label]) => ({ value, label })) },
       { key: "seconds", label: "Cuánto dura (s)", type: "number", min: 0.5, max: MAX_NOTICE_SECONDS, step: 0.5 },
+      { key: "image", label: "Imagen (opcional, URL)", type: "text", placeholder: "https://…/comunicado.jpg" },
+      { key: "url", label: "Enlace al pulsar (opcional)", type: "text", placeholder: "https://…" },
+      { key: "label", label: "Texto del enlace", type: "text", placeholder: "Ver detalles" },
     ],
-    run: (action) => void showToast(action.message, action.tone, action.place, action.seconds),
+    run: (action) => void showToast(action.message, action.tone, action.place, action.seconds, { image: action.image, url: action.url, label: action.label }),
   },
 
   dialog: {

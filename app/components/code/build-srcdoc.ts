@@ -39,7 +39,7 @@ const SIZE_REPORTER = `
     const style = window.getComputedStyle(body);
     const pb = parseFloat(style.paddingBottom) || 0;
     const mb = parseFloat(style.marginBottom) || 0;
-    const contentHeight = Math.ceil(Math.max(maxBottom + pb + mb, body.offsetHeight));
+    const contentHeight = Math.ceil(Math.max(maxBottom + pb + mb, body.offsetHeight, body.scrollHeight));
     if (contentHeight > 0) {
       parent.postMessage({ type: "${SIZE_MESSAGE}", height: contentHeight }, "*");
     }
@@ -207,7 +207,7 @@ const inside = (tag: "script" | "style", content: string) =>
   content.replace(new RegExp(`</${tag}`, "gi"), `<\/${tag}`);
 
 /** El documento completo que se carga en el iframe: HTML, CSS, JS, Tailwind y las librerías del proyecto. */
-export function buildSrcDoc(code: CodeSource, libraries: Library[], origin: string, shared: SharedAssets): string {
+export function buildSrcDoc(code: CodeSource, libraries: Library[], origin: string, shared: SharedAssets, inspect = true): string {
   const importMap = JSON.stringify(importMapOf(libraries, origin));
   // Con Tailwind las variables entran por `@theme` (dan clases como `bg-primario`); sin él, como variables CSS.
   const variables = code.tailwind ? themeCss(shared.variables) : rootVariablesCss(shared.variables);
@@ -222,7 +222,7 @@ export function buildSrcDoc(code: CodeSource, libraries: Library[], origin: stri
 ${code.tailwind ? `<script src="${origin}/api/vendor/tailwind"></script>` : ""}
 <script type="importmap">${inside("script", importMap)}</script>
 <style${code.tailwind ? ' type="text/tailwindcss"' : ""}>
-html, body { margin: 0; height: auto !important; min-height: 0 !important; }
+html, body { margin: 0; height: auto !important; min-height: 0 !important; overflow: hidden; }
 ${variables}
 ${inside("style", shared.globalCss)}
 ${inside("style", code.css)}
@@ -230,7 +230,7 @@ ${inside("style", code.css)}
 </head>
 <body data-site-page>
 ${code.html}
-<script>${inside("script", INSPECTOR_BRIDGE)}</script>
+${inspect ? `<script>${inside("script", INSPECTOR_BRIDGE)}</script>` : ""}
 <script>${captureBridge(origin)}</script>
 <script type="module">
 ${inside("script", safeTranspile(`${preludeOf(shared.functions)}\n${code.js}`))}

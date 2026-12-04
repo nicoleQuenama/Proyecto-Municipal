@@ -23,7 +23,7 @@ export function UndoToast({ toast, onUndo, onDismiss }: UndoToastProps) {
   return (
     <div
       role="status"
-      className="fixed bottom-6 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-3 rounded-lg border border-line bg-panel px-4 py-2 text-sm text-ink shadow-2xl"
+      className="fixed bottom-6 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-3 rounded-lg border border-line bg-panel px-4 py-2 text-sm text-ink shadow-lg"
     >
       {toast.label}
       <button type="button" onClick={onUndo} className="rounded-md bg-accent px-3 py-1 text-xs font-medium text-white hover:opacity-90 cursor-pointer">

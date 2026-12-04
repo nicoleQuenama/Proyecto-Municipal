@@ -32,6 +32,8 @@ export const BOUND_FIELDS: Record<BoundField, BoundFieldDef> = {
     apply: (element, value) => ({ text: asText(value), ...(isListValue(value) && !element.list ? { list: "ul" as const } : {}) }),
   },
   src: { label: "Imagen o video", kinds: ["image", "video"], apply: (_el, value) => ({ src: asText(value) }) },
+  // El destino del enlace del elemento sale del dato (el PDF de un documento, la página de una noticia).
+  href: { label: "Enlace (destino)", kinds: BOX_KINDS, apply: (_el, value) => ({ href: asText(value) }) },
   fill: { label: "Color de fondo", kinds: ["rect", "ellipse", "text"], apply: (_el, value) => ({ fill: String(value) }) },
   color: { label: "Color de texto", kinds: TEXT_KINDS, apply: (_el, value) => ({ color: String(value) }) },
   width: {

@@ -10,7 +10,7 @@ export interface PagingState {
 export const FIRST_PAGE: PagingState = { page: 1, size: 10 };
 
 /** Cómo viaja la paginación hacia las URLs: con los parámetros de la página (claves con `$`, que no chocan con `{param:x}`). */
-export const PAGING_KEYS = { page: "$page", offset: "$offset", limit: "$limit" } as const;
+export const PAGING_KEYS = { page: "$page", offset: "$offset", limit: "$limit", query: "$query" } as const;
 
 export const MIN_SIZE = 1;
 export const MAX_SIZE = 50;
@@ -24,9 +24,14 @@ export const pageCount = (total: number, size: number): number => Math.max(1, Ma
 export const serverParams = ({ page, size }: PagingState) => ({ page, offset: (page - 1) * size, limit: size });
 
 /** La paginación de una sección como parámetros para las URLs (`{page}`, `{offset}`, `{limit}`). */
-export function pagingParams(paging: PagingState): Record<string, string> {
+export function pagingParams(paging: PagingState, query = ""): Record<string, string> {
   const { page, offset, limit } = serverParams(paging);
-  return { [PAGING_KEYS.page]: String(page), [PAGING_KEYS.offset]: String(offset), [PAGING_KEYS.limit]: String(limit) };
+  return {
+    [PAGING_KEYS.page]: String(page),
+    [PAGING_KEYS.offset]: String(offset),
+    [PAGING_KEYS.limit]: String(limit),
+    [PAGING_KEYS.query]: query,
+  };
 }
 
 /** Qué parte de una lista completa se ve en la página: desde qué elemento y cuántos. */

@@ -24,7 +24,7 @@ export default function ResetPasswordPage({
       <LoginBackground />
       <div className="relative grid min-h-dvh lg:grid-cols-[minmax(0,1.15fr)_minmax(26rem,0.85fr)]">
         <LoginBrandPanel />
-        <section className="flex min-h-dvh items-center justify-center border-line/40 bg-canvas/60 px-5 py-10 backdrop-blur-sm sm:px-8 lg:border-l lg:px-12">
+        <section className="flex min-h-dvh items-center justify-center border-line/40 bg-canvas px-5 py-10 sm:px-8 lg:border-l lg:px-12">
           <div className="w-full max-w-sm">
             <ToastProvider>
               <Suspense fallback={<div className="h-40 animate-pulse rounded-lg bg-panel" />}>

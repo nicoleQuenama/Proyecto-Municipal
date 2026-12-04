@@ -783,6 +783,8 @@ export function PageBlocks({ page, interactive, slot }: PageBlocksProps) {
   const styles = useStyles(page.id);
 
   const { device } = useViewport();
+  // El encabezado solo queda fijo al hacer scroll en «Probar»; al editar se queda en su sitio.
+  const { mode } = useNavigation();
   const blocks = splitBlocks(page, components, pages)[slot];
   if (!blocks || blocks.length === 0) return null;
   const margin = sideMargin(device, page.sideMargin);
@@ -794,7 +796,7 @@ export function PageBlocks({ page, interactive, slot }: PageBlocksProps) {
     <div
       className={`flex flex-col ${
         isTop
-          ? "-mx-10 mb-0 w-[calc(100%+5rem)] max-w-none overflow-hidden"
+          ? `${mode === "preview" ? "sticky top-0 z-50" : "overflow-hidden"} -mx-10 mb-0 w-[calc(100%+5rem)] max-w-none`
           : isBottom
             ? "-mx-10 mt-auto pt-8 w-[calc(100%+5rem)] max-w-none"
             : "mt-0 gap-6 flex-1"

@@ -97,6 +97,8 @@ export interface CanvasElement {
   src: string;
   /** Texto alternativo (lectores de pantalla y buscadores); vacío = decorativa; sin él, falta. */
   alt?: string;
+  /** Solo en pantalla: el destino del enlace que le pone un dato de una API (nunca se guarda). */
+  href?: string;
   /** true si `src` es un reproductor para <iframe> (YouTube, Vimeo); si no, un archivo de video. */
   embed?: boolean;
   /** Imagen o video principal (lo primero que se ve): se carga de inmediato; si no, solo al acercarse a la pantalla. */

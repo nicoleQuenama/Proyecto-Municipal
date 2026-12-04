@@ -11,6 +11,7 @@ import { useViewport } from "../viewport/viewport-context";
 import { cellWidth, columnsFor } from "./grid-columns";
 import { Pager } from "./pager";
 import { PagingScope } from "./paging-scope";
+import { SearchBox } from "./search-box";
 import { RepeatIndex } from "./repeat-context";
 import { repeatCount } from "./resolve";
 import { useSourceData } from "./use-source-data";
@@ -59,30 +60,39 @@ function RepeatedList({ block, children, margin }: RepeatedBlockProps) {
   const pager = paged && (
     <Pager model={paged.model} onPage={paged.goTo} accent={block.repeatPaging?.accent} radius={block.repeatPaging?.radius} />
   );
+  const search = block.repeatPaging?.search;
+  const box = search ? <SearchBox blockId={block.id} placeholder={search} accent={block.repeatPaging?.accent} /> : null;
   const layout = block.repeatLayout;
   // Carrusel (tablet y móvil): las copias van en una fila deslizable en lugar de una rejilla.
   const fold = foldOf(block, device);
   if (fold?.kind === "carousel") {
     return (
       <>
+        {box}
         <Carousel fold={fold} available={availableWidth(device, margin)} gap={layout?.gap}>{copies}</Carousel>
         {pager}
       </>
     );
   }
-  if (!layout) return <>{copies}{pager}</>;
+  if (!layout) return <>{box}{copies}{pager}</>;
 
   // En tablet y móvil las columnas se ajustan al ancho, y cada copia se adapta al ancho de su casilla.
   const copyWidth = block.size?.width ?? components.find((c) => c.id === block.componentId)?.width ?? 0;
   const columns = columnsFor(layout, device, copyWidth, margin);
   const cell = isAdaptive(device) ? cellWidth(availableWidth(device, margin), columns, layout.gap) : null;
 
+  // Cada columna mide lo que la tarjeta (o su casilla en tablet y móvil): una sección en flujo ocupa el 100 % de su columna
+  // y con «max-content» la columna se colapsaba y las copias se encimaban.
+  const track = cell ?? (copyWidth > 0 ? copyWidth : null);
+  const column = track === null ? "max-content" : `${track}px`;
+
   return (
     <>
+      {box}
       <div
         data-repeat-grid=""
         className="grid max-w-full justify-center"
-        style={{ gridTemplateColumns: `repeat(${columns}, max-content)`, gap: layout.gap }}
+        style={{ gridTemplateColumns: `repeat(${columns}, ${column})`, gap: layout.gap }}
       >
         <CellWidth.Provider value={cell}>{copies}</CellWidth.Provider>
       </div>

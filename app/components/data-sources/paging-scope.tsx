@@ -12,8 +12,8 @@ import { usePagingState } from "./paging-store";
  */
 export function PagingScope({ block, children }: { block: BlockInstance; children: ReactNode }) {
   const outer = usePageParams();
-  const { page } = usePagingState(block.id);
+  const { page, query } = usePagingState(block.id);
   const size = block.repeatPaging ? clampSize(block.repeatPaging.size) : 0;
-  const params = useMemo(() => ({ ...outer, ...pagingParams({ page, size }) }), [outer, page, size]);
+  const params = useMemo(() => ({ ...outer, ...pagingParams({ page, size }, query) }), [outer, page, size, query]);
   return <ParamsContext.Provider value={params}>{children}</ParamsContext.Provider>;
 }

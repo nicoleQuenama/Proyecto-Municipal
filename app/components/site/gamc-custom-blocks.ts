@@ -96,7 +96,7 @@ export const EDIFICIO_MUNICIPAL_CSS = `.edificio-gamc {
   --gamc-blanco: #ffffff;
   --gamc-teal: #0da593;
   --gamc-morado: #462d81;
-  font-family: inherit;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: var(--gamc-marino);
   padding: 16px 8px 32px;
   max-width: 1080px;
@@ -553,7 +553,11 @@ export const EDIFICIO_MUNICIPAL_CSS = `.edificio-gamc {
   .edificio-gamc__lista-pisos {
     max-height: 200px;
   }
-}`;
+}
+
+/* Una sola tipografía en todo el bloque: botones, campos y el SVG del organigrama heredan la del contenedor. */
+.edificio-gamc *, .edificio-gamc button, .edificio-gamc input, .edificio-gamc select { font-family: inherit; }
+`;
 
 export const EDIFICIO_MUNICIPAL_TS = `interface Oficina {
   nombre: string;
@@ -1229,7 +1233,7 @@ export const ORGANIGRAMA_MUNICIPAL_CSS = `.org-gamc {
   --gamc-acento-morado: #462d81;
   --gamc-acento-teal: #0da593;
   --gamc-acento-naranja: #ea580c;
-  font-family: inherit;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: var(--gamc-marino);
   padding: 16px 8px 32px;
   max-width: 1100px;
@@ -1419,7 +1423,7 @@ export const ORGANIGRAMA_MUNICIPAL_CSS = `.org-gamc {
   background-image: radial-gradient(var(--gamc-borde-suave) 1px, transparent 1px);
   background-size: 20px 20px;
   border: 1.5px solid var(--gamc-borde-suave);
-  border-radius: 16px;
+  border-radius: 8px;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
 }
 
@@ -1526,7 +1530,7 @@ export const ORGANIGRAMA_MUNICIPAL_CSS = `.org-gamc {
   position: relative;
   box-sizing: border-box;
   padding: 0 4px;
-  font-family: inherit;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 .org-nodo {
@@ -1545,8 +1549,7 @@ export const ORGANIGRAMA_MUNICIPAL_CSS = `.org-gamc {
 
 .org-nodo:hover {
   border-color: var(--gamc-primario);
-  box-shadow: 0 6px 18px rgba(0, 167, 214, 0.18);
-  transform: translateY(-2px);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
 }
 
 .org-nodo.is-activo {
@@ -1677,8 +1680,7 @@ export const ORGANIGRAMA_MUNICIPAL_CSS = `.org-gamc {
 .org-nodo__alternar-btn:hover {
   background: var(--gamc-primario);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 167, 214, 0.35);
-  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
 }
 
 .org-nodo__alternar-btn.is-abierto {
@@ -1702,7 +1704,7 @@ export const ORGANIGRAMA_MUNICIPAL_CSS = `.org-gamc {
 .org-gamc__arbol-marco {
   background: #ffffff;
   border: 1.5px solid var(--gamc-borde-suave);
-  border-radius: 16px;
+  border-radius: 8px;
   padding: 24px;
 }
 
@@ -1768,7 +1770,7 @@ export const ORGANIGRAMA_MUNICIPAL_CSS = `.org-gamc {
   padding: 24px;
   background: #ffffff;
   border: 1.5px solid var(--gamc-borde-suave);
-  border-radius: 16px;
+  border-radius: 8px;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
 }
 
@@ -1932,7 +1934,11 @@ export const ORGANIGRAMA_MUNICIPAL_CSS = `.org-gamc {
   .org-gamc__ficha-grid {
     grid-template-columns: 1fr;
   }
-}`;
+}
+
+/* Una sola tipografía en todo el bloque: botones, campos y el SVG del organigrama heredan la del contenedor. */
+.org-gamc *, .org-gamc button, .org-gamc input, .org-gamc svg text { font-family: inherit; }
+`;
 
 export const ORGANIGRAMA_MUNICIPAL_TS = `import { OrgChart } from "d3-org-chart";
 

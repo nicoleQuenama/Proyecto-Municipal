@@ -618,41 +618,41 @@ export function createDefaultMunicipalFooter(id?: string): ComponentDef {
       },
     },
     elements: [
-      newElement("rect", nextId(), { role: "none", x: 0, y: 0, width: 1024, height: 240, fill: "#0f172a", radius: 0 }),
-      newElement("rect", nextId(), { role: "none", x: 0, y: 0, width: 1024, height: 2, fill: "#1e293b", radius: 0 }),
+      newElement("rect", nextId(), { role: "none", x: 0, y: 0, width: 1024, height: 240, fill: "#0F172A", radius: 0 }),
+      newElement("rect", nextId(), { role: "none", x: 0, y: 0, width: 1024, height: 4, fill: "#00A7D6", radius: 0 }),
 
       // Columna 1: Logo municipal e Identidad
       newElement("rect", col1, { role: "container", x: 40, y: 28, width: 220, height: 190, fill: "transparent", radius: 0 }),
-      newElement("ellipse", nextId(), { parentId: col1, role: "image", frame: true, src: "/logo-municipal.png", alt: "Escudo GAMC", x: 0, y: 0, width: 44, height: 44, fill: "#1e293b", radius: 8 }),
+      newElement("ellipse", nextId(), { parentId: col1, role: "image", frame: true, src: "/logo-municipal.png", alt: "Escudo GAMC", x: 0, y: 0, width: 44, height: 44, fill: "transparent", radius: 8 }),
       newElement("text", nextId(), { parentId: col1, role: "heading", x: 0, y: 52, width: 210, height: 22, text: "Gobierno Autónomo Municipal", fontSize: 14, bold: true, color: "#ffffff" }),
-      newElement("text", nextId(), { parentId: col1, role: "text", x: 0, y: 78, width: 210, height: 38, text: "Portal oficial de trámites, servicios y participación ciudadana.", fontSize: 11, color: "#94a3b8" }),
-      newElement("text", nextId(), { parentId: col1, role: "text", x: 0, y: 124, width: 210, height: 20, text: "© 2026 GAMC. Cochabamba, Bolivia.", fontSize: 10, color: "#64748b" }),
+      newElement("text", nextId(), { parentId: col1, role: "text", x: 0, y: 78, width: 210, height: 38, text: "Portal oficial de trámites, servicios y participación ciudadana.", fontSize: 11, color: "#94A3B8" }),
+      newElement("text", nextId(), { parentId: col1, role: "text", x: 0, y: 124, width: 210, height: 20, text: "© 2026 GAMC. Cochabamba, Bolivia.", fontSize: 10, color: "#94A3B8" }),
 
       // Columna 2: Trámites y Servicios
       newElement("rect", col2, { role: "container", x: 285, y: 28, width: 210, height: 190, fill: "transparent", radius: 0 }),
-      newElement("text", nextId(), { parentId: col2, role: "heading", x: 0, y: 0, width: 195, height: 22, text: "Trámites y Servicios", fontSize: 13, bold: true, color: "#f8fafc" }),
-      newElement("text", nextId(), { parentId: col2, role: "link", x: 0, y: 28, width: 195, height: 20, text: "• Ventanilla Única Digital", fontSize: 12, color: "#cbd5e1" }),
-      newElement("text", nextId(), { parentId: col2, role: "link", x: 0, y: 52, width: 195, height: 20, text: "• Catastro y Territorio", fontSize: 12, color: "#cbd5e1" }),
-      newElement("text", nextId(), { parentId: col2, role: "link", x: 0, y: 76, width: 195, height: 20, text: "• Licencias de Actividades", fontSize: 12, color: "#cbd5e1" }),
-      newElement("text", nextId(), { parentId: col2, role: "link", x: 0, y: 100, width: 195, height: 20, text: "• Pagos de Impuestos en Línea", fontSize: 12, color: "#cbd5e1" }),
-      newElement("text", nextId(), { parentId: col2, role: "link", x: 0, y: 124, width: 195, height: 20, text: "• Seguimiento de Trámites", fontSize: 12, color: "#cbd5e1" }),
+      newElement("text", nextId(), { parentId: col2, role: "heading", x: 0, y: 0, width: 195, height: 22, text: "Trámites y Servicios", fontSize: 13, bold: true, color: "#ffffff" }),
+      newElement("text", nextId(), { parentId: col2, role: "link", x: 0, y: 28, width: 195, height: 20, text: "Ventanilla Única Digital", fontSize: 12, color: "#E2E8F0" }),
+      newElement("text", nextId(), { parentId: col2, role: "link", x: 0, y: 52, width: 195, height: 20, text: "Catastro y Territorio", fontSize: 12, color: "#E2E8F0" }),
+      newElement("text", nextId(), { parentId: col2, role: "link", x: 0, y: 76, width: 195, height: 20, text: "Licencias de Actividades", fontSize: 12, color: "#E2E8F0" }),
+      newElement("text", nextId(), { parentId: col2, role: "link", x: 0, y: 100, width: 195, height: 20, text: "Pagos de Impuestos en Línea", fontSize: 12, color: "#E2E8F0" }),
+      newElement("text", nextId(), { parentId: col2, role: "link", x: 0, y: 124, width: 195, height: 20, text: "Seguimiento de Trámites", fontSize: 12, color: "#E2E8F0" }),
 
       // Columna 3: Transparencia y Normativas
       newElement("rect", col3, { role: "container", x: 525, y: 28, width: 210, height: 190, fill: "transparent", radius: 0 }),
-      newElement("text", nextId(), { parentId: col3, role: "heading", x: 0, y: 0, width: 195, height: 22, text: "Transparencia y Normas", fontSize: 13, bold: true, color: "#f8fafc" }),
-      newElement("text", nextId(), { parentId: col3, role: "link", x: 0, y: 28, width: 195, height: 20, text: "• Rendición Pública de Cuentas", fontSize: 12, color: "#cbd5e1" }),
-      newElement("text", nextId(), { parentId: col3, role: "link", x: 0, y: 52, width: 195, height: 20, text: "• Gaceta y Decretos Ediles", fontSize: 12, color: "#cbd5e1" }),
-      newElement("text", nextId(), { parentId: col3, role: "link", x: 0, y: 76, width: 195, height: 20, text: "• Licitaciones y Convocatorias", fontSize: 12, color: "#cbd5e1" }),
-      newElement("text", nextId(), { parentId: col3, role: "link", x: 0, y: 100, width: 195, height: 20, text: "• Presupuesto Participativo", fontSize: 12, color: "#cbd5e1" }),
-      newElement("text", nextId(), { parentId: col3, role: "link", x: 0, y: 124, width: 195, height: 20, text: "• Marco Normativo Municipal", fontSize: 12, color: "#cbd5e1" }),
+      newElement("text", nextId(), { parentId: col3, role: "heading", x: 0, y: 0, width: 195, height: 22, text: "Transparencia y Normas", fontSize: 13, bold: true, color: "#ffffff" }),
+      newElement("text", nextId(), { parentId: col3, role: "link", x: 0, y: 28, width: 195, height: 20, text: "Rendición Pública de Cuentas", fontSize: 12, color: "#E2E8F0" }),
+      newElement("text", nextId(), { parentId: col3, role: "link", x: 0, y: 52, width: 195, height: 20, text: "Gaceta y Decretos Ediles", fontSize: 12, color: "#E2E8F0" }),
+      newElement("text", nextId(), { parentId: col3, role: "link", x: 0, y: 76, width: 195, height: 20, text: "Licitaciones y Convocatorias", fontSize: 12, color: "#E2E8F0" }),
+      newElement("text", nextId(), { parentId: col3, role: "link", x: 0, y: 100, width: 195, height: 20, text: "Presupuesto Participativo", fontSize: 12, color: "#E2E8F0" }),
+      newElement("text", nextId(), { parentId: col3, role: "link", x: 0, y: 124, width: 195, height: 20, text: "Marco Normativo Municipal", fontSize: 12, color: "#E2E8F0" }),
 
       // Columna 4: Horarios y Contacto Ciudadano
       newElement("rect", col4, { role: "container", x: 765, y: 28, width: 230, height: 190, fill: "transparent", radius: 0 }),
-      newElement("text", nextId(), { parentId: col4, role: "heading", x: 0, y: 0, width: 215, height: 22, text: "Horarios y Contacto", fontSize: 13, bold: true, color: "#f8fafc" }),
-      newElement("text", nextId(), { parentId: col4, role: "text", x: 0, y: 28, width: 215, height: 20, text: "Lun a Vie: 08:00 - 16:00", fontSize: 12, color: "#cbd5e1" }),
-      newElement("text", nextId(), { parentId: col4, role: "text", x: 0, y: 52, width: 215, height: 20, text: "Línea Gratuita: 800-14-0200", fontSize: 12, bold: true, color: "#f8fafc" }),
-      newElement("text", nextId(), { parentId: col4, role: "text", x: 0, y: 76, width: 215, height: 20, text: "Plaza 14 de Septiembre, GAMC", fontSize: 12, color: "#94a3b8" }),
-      newElement("text", nextId(), { parentId: col4, role: "link", x: 0, y: 100, width: 215, height: 20, text: "contacto@gamc.gob.bo", fontSize: 12, color: "#34C3E8" }),
+      newElement("text", nextId(), { parentId: col4, role: "heading", x: 0, y: 0, width: 215, height: 22, text: "Horarios y Contacto", fontSize: 13, bold: true, color: "#ffffff" }),
+      newElement("text", nextId(), { parentId: col4, role: "text", x: 0, y: 28, width: 215, height: 20, text: "Lun a Vie: 08:00 - 16:00", fontSize: 12, color: "#E2E8F0" }),
+      newElement("text", nextId(), { parentId: col4, role: "text", x: 0, y: 52, width: 215, height: 20, text: "Línea Gratuita: 800-14-0200", fontSize: 12, bold: true, color: "#ffffff" }),
+      newElement("text", nextId(), { parentId: col4, role: "text", x: 0, y: 76, width: 215, height: 20, text: "Plaza 14 de Septiembre, GAMC", fontSize: 12, color: "#94A3B8" }),
+      newElement("text", nextId(), { parentId: col4, role: "link", x: 0, y: 100, width: 215, height: 20, text: "contacto@gamc.gob.bo", fontSize: 12, color: "#8AD4E7" }),
     ],
     links: {},
   };
@@ -751,12 +751,12 @@ export function organizeFooterIntoColumns(
 
   const gridClasses =
     columnCount === 1
-      ? "flex flex-col items-center justify-center text-center gap-4 p-6 lg:p-10 w-full bg-slate-900 text-slate-200 border-t border-slate-800"
+      ? "flex flex-col items-center justify-center text-center gap-4 p-6 lg:p-10 w-full bg-[#0F172A] text-slate-200 border-t-4 border-brand-primary"
       : columnCount === 2
-        ? "grid grid-cols-2 gap-4 sm:gap-6 p-6 lg:p-10 w-full bg-slate-900 text-slate-200 border-t border-slate-800"
+        ? "grid grid-cols-2 gap-4 sm:gap-6 p-6 lg:p-10 w-full bg-[#0F172A] text-slate-200 border-t-4 border-brand-primary"
         : columnCount === 4
-          ? "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 p-6 lg:p-10 w-full bg-slate-900 text-slate-200 border-t border-slate-800"
-          : "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 p-6 lg:p-10 w-full bg-slate-900 text-slate-200 border-t border-slate-800";
+          ? "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 p-6 lg:p-10 w-full bg-[#0F172A] text-slate-200 border-t-4 border-brand-primary"
+          : "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 p-6 lg:p-10 w-full bg-[#0F172A] text-slate-200 border-t-4 border-brand-primary";
 
   return {
     ...def,
@@ -942,20 +942,20 @@ export function createDefaultMunicipalHeader(id?: string): ComponentDef {
   return {
     id: compId,
     name: "Encabezado del portal",
-    description: "Barra de navegación institucional con degradado oficial de la marca, enlaces y buscador ciudadano",
+    description: "Barra de navegación institucional en celeste institucional, con enlaces y buscador ciudadano",
     category: "navigation",
     width: 1024,
     height: 88,
     custom: true,
     styles: {
       [SECTION_KEY]: {
-        classes: "flex items-center justify-between px-6 py-3.5 text-white w-full shadow-md",
-        css: "background: linear-gradient(100deg, var(--color-celeste-oscuro) 0%, var(--color-primario) 100%);",
+        classes: "flex items-center justify-between px-6 py-3.5 text-white w-full",
+        css: "background: var(--color-primario, #00A7D6);",
       },
     },
     elements: [
-      newElement("rect", nextId(), { role: "none", x: 0, y: 0, width: 1024, height: 88, fill: "linear-gradient(100deg, var(--color-celeste-oscuro) 0%, var(--color-primario) 100%)", radius: 0 }),
-      newElement("rect", nextId(), { role: "none", x: 0, y: 71, width: 1024, height: 1, fill: "#e5e7eb", radius: 0 }),
+      newElement("rect", nextId(), { role: "none", x: 0, y: 0, width: 1024, height: 88, fill: "var(--color-primario, #00A7D6)", radius: 0 }),
+      newElement("rect", nextId(), { role: "none", x: 0, y: 71, width: 1024, height: 1, fill: "rgba(255, 255, 255, 0.25)", radius: 0 }),
       newElement("ellipse", nextId(), {
         role: "image",
         frame: true,
@@ -1088,7 +1088,7 @@ export function createMunicipalSearchHero(id?: string): ComponentDef {
     styles: {
       [SECTION_KEY]: {
         classes: "w-full py-8 px-6",
-        css: "background: linear-gradient(100deg, var(--color-celeste-oscuro) 0%, var(--color-primario) 100%);",
+        css: "background: var(--color-primario, #00A7D6);",
       },
     },
     elements: [
@@ -1098,7 +1098,7 @@ export function createMunicipalSearchHero(id?: string): ComponentDef {
         y: 0,
         width: 1024,
         height: 250,
-        fill: "linear-gradient(100deg, var(--color-celeste-oscuro) 0%, var(--color-primario) 100%)",
+        fill: "var(--color-primario, #00A7D6)",
         radius: 0,
       }),
       newElement("text", nextId(), {
@@ -1986,7 +1986,7 @@ export function unifyComponentColors(def: ComponentDef): ComponentDef {
       if (el.kind === "rect" && !el.parentId && el.y === 0 && el.height >= 70) {
         return {
           ...el,
-          fill: "linear-gradient(100deg, var(--color-celeste-oscuro, #008BB3) 0%, var(--color-primario, #00A7D6) 100%)",
+          fill: "var(--color-primario, #00A7D6)",
         };
       }
       if (el.kind === "text") {
@@ -2035,7 +2035,7 @@ export function unifyComponentColors(def: ComponentDef): ComponentDef {
       if (el.kind === "rect" && !el.parentId && el.y === 0 && el.height >= 180) {
         return {
           ...el,
-          fill: "linear-gradient(100deg, var(--color-celeste-oscuro, #008BB3) 0%, var(--color-primario, #00A7D6) 100%)",
+          fill: "var(--color-primario, #00A7D6)",
         };
       }
       if (el.kind === "text") {
@@ -2093,7 +2093,7 @@ export function unifyComponentColors(def: ComponentDef): ComponentDef {
     }
 
     // 5. Componentes generales: sustituir colores heredados
-    let nextEl = { ...el };
+    const nextEl = { ...el };
     if (nextEl.fill && /#ffd200|#ffda18|#f59e0b/i.test(nextEl.fill)) {
       nextEl.fill = "#00A7D6";
       nextEl.color = "#ffffff";

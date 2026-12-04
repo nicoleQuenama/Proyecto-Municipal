@@ -381,7 +381,7 @@ function OptionCardsManager({
 
         {currentOptionCards.length === 0 ? (
           <p className="py-2 text-center text-[11px] text-ink-dim italic">
-            No hay tarjetas en esta opción. Haz clic en "Agregar tarjeta" arriba para crear una.
+            No hay tarjetas en esta opción. Haz clic en «Agregar tarjeta» arriba para crear una.
           </p>
         ) : (
           <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-0.5">

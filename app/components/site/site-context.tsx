@@ -82,7 +82,7 @@ export function SiteProvider({ children, initial = INITIAL_SITE, persist = true 
         <HistoryContext value={history.controls}>
         {children}
         {message && (
-          <p role="status" className="fixed bottom-20 left-1/2 z-50 max-w-md -translate-x-1/2 rounded-lg bg-panel px-4 py-2 text-xs text-ink shadow-2xl ring-1 ring-line">
+          <p role="status" className="fixed bottom-20 left-1/2 z-50 max-w-md -translate-x-1/2 rounded-lg bg-panel px-4 py-2 text-xs text-ink shadow-lg ring-1 ring-line">
             {message}
           </p>
         )}

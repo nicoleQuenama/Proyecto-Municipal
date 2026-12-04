@@ -118,7 +118,7 @@ export default function Footer({
   year = new Date().getFullYear(),
 }: FooterProps) {
   return (
-    <footer className="w-full mt-auto bg-gradient-to-b from-slate-900 to-black text-slate-200 py-8 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-800 font-sans">
+    <footer className="w-full mt-auto bg-[#0F172A] text-white/90 py-8 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8 border-t-4 border-brand-primary font-sans">
       <div className="container mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-10">
         
         {/* Columna 1: Marca, Descripción y Redes Sociales */}
@@ -129,10 +129,10 @@ export default function Footer({
               <h3 className="text-lg sm:text-xl font-extrabold text-white tracking-tight leading-tight">
                 {brandName}
               </h3>
-              <span className="text-[11px] text-slate-400 font-normal">Portal Institucional Oficial</span>
+              <span className="text-[11px] text-white/65 font-normal">Portal Institucional Oficial</span>
             </div>
           </div>
-          <p className="text-slate-400 text-xs sm:text-sm leading-relaxed max-w-sm">
+          <p className="text-white/65 text-xs sm:text-sm leading-relaxed max-w-sm">
             {brandDescription}
           </p>
           <div className="flex items-center space-x-3 pt-1">
@@ -141,7 +141,7 @@ export default function Footer({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Facebook"
-              className="text-slate-400 hover:text-blue-400 transition-transform transform hover:scale-110"
+              className="text-white/65 hover:text-brand-primary-soft transition-colors"
             >
               <FacebookIcon size={20} />
             </a>
@@ -150,7 +150,7 @@ export default function Footer({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Twitter / X"
-              className="text-slate-400 hover:text-blue-400 transition-transform transform hover:scale-110"
+              className="text-white/65 hover:text-brand-primary-soft transition-colors"
             >
               <TwitterIcon size={20} />
             </a>
@@ -159,7 +159,7 @@ export default function Footer({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="text-slate-400 hover:text-blue-400 transition-transform transform hover:scale-110"
+              className="text-white/65 hover:text-brand-primary-soft transition-colors"
             >
               <LinkedInIcon size={20} />
             </a>
@@ -168,7 +168,7 @@ export default function Footer({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="text-slate-400 hover:text-blue-400 transition-transform transform hover:scale-110"
+              className="text-white/65 hover:text-brand-primary-soft transition-colors"
             >
               <GitHubIcon size={20} />
             </a>
@@ -187,7 +187,7 @@ export default function Footer({
                   <li key={link.label}>
                     <a
                       href={link.href}
-                      className="text-slate-400 hover:text-blue-400 transition-colors duration-150 flex items-center gap-1.5"
+                      className="text-white/65 hover:text-brand-primary-soft transition-colors duration-150 flex items-center gap-1.5"
                     >
                       <span className="text-slate-600 text-[10px]">•</span>
                       <span>{link.label}</span>
@@ -200,11 +200,11 @@ export default function Footer({
         </div>
 
         {/* Columna 4: Información de Contacto y Atención */}
-        <div className="space-y-2.5 sm:space-y-3 col-span-1 sm:col-span-2 lg:col-span-1 border-t sm:border-t-0 border-slate-800/80 pt-4 sm:pt-0">
+        <div className="space-y-2.5 sm:space-y-3 col-span-1 sm:col-span-2 lg:col-span-1 border-t sm:border-t-0 border-white/15/80 pt-4 sm:pt-0">
           <h4 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
             Atención y Contacto
           </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 text-xs sm:text-sm text-slate-400">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 text-xs sm:text-sm text-white/65">
             {contact.address && (
               <p className="flex items-start gap-2">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-500 shrink-0 mt-0.5" aria-hidden="true">
@@ -228,7 +228,7 @@ export default function Footer({
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-500 shrink-0 mt-0.5" aria-hidden="true">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
-                <span className="font-semibold text-slate-200">{contact.phone}</span>
+                <span className="font-semibold text-white/90">{contact.phone}</span>
               </p>
             )}
             {contact.email && (
@@ -237,7 +237,7 @@ export default function Footer({
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                   <polyline points="22,6 12,13 2,6" />
                 </svg>
-                <a href={`mailto:${contact.email}`} className="text-blue-400 hover:underline">
+                <a href={`mailto:${contact.email}`} className="text-brand-primary-soft hover:underline">
                   {contact.email}
                 </a>
               </p>
@@ -248,7 +248,7 @@ export default function Footer({
       </div>
 
       {/* Barra Inferior: Derechos Reservados y Créditos */}
-      <div className="container mx-auto text-center text-slate-500 text-[11px] sm:text-xs pt-4 sm:pt-6 mt-6 sm:mt-8 border-t border-slate-800/80">
+      <div className="container mx-auto text-center text-slate-500 text-[11px] sm:text-xs pt-4 sm:pt-6 mt-6 sm:mt-8 border-t-4 border-brand-primary/80">
         <p>
           &copy; {year} {brandName}. Todos los derechos reservados.
         </p>

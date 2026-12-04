@@ -76,7 +76,7 @@ export function MyWorkPanel() {
   }
 
   return (
-    <aside aria-label="Tu espacio de trabajo" className="absolute top-3 left-3 z-20 flex max-h-[70%] w-72 flex-col gap-3 overflow-y-auto rounded-xl border border-accent/40 bg-panel p-4 text-xs shadow-2xl">
+    <aside aria-label="Tu espacio de trabajo" className="absolute top-3 left-3 z-20 flex max-h-[70%] w-72 flex-col gap-3 overflow-y-auto rounded-xl border border-accent/40 bg-panel p-4 text-xs shadow-lg">
       <header className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-[13px] font-semibold">Tu espacio de trabajo</h2>
