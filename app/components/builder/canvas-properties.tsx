@@ -18,8 +18,10 @@ export function CanvasProperties({
   dispatch: Dispatch<BuilderAction>;
   onOpenGuide?: () => void;
 }) {
+  const atMax = state.width >= MAX_CANVAS_WIDTH || state.height >= MAX_CANVAS_HEIGHT;
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <h3 className="text-[11px] font-semibold tracking-wider text-ink-dim uppercase">Componente</h3>
 
       <Field label="Categoría">
@@ -33,26 +35,41 @@ export function CanvasProperties({
         </span>
       </Field>
 
-      <SizeSuggestions state={state} dispatch={dispatch} />
+      <div className="flex flex-col gap-2 border-t border-line/70 pt-3">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-medium text-ink-dim">Dimensiones del lienzo</span>
+          <span className="font-mono text-[10px] text-ink-dim">px</span>
+        </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <NumberField
-          label="Ancho"
-          value={state.width}
-          min={MIN_CANVAS_SIZE}
-          max={MAX_CANVAS_WIDTH}
-          onChange={(width) => dispatch({ type: "meta", patch: { width } })}
-        />
-        <NumberField
-          label="Alto"
-          value={state.height}
-          min={MIN_CANVAS_SIZE}
-          max={MAX_CANVAS_HEIGHT}
-          onChange={(height) => dispatch({ type: "meta", patch: { height } })}
-        />
+        <div className="grid grid-cols-2 gap-2">
+          <NumberField
+            label="Ancho (W)"
+            value={state.width}
+            min={MIN_CANVAS_SIZE}
+            max={MAX_CANVAS_WIDTH}
+            onChange={(width) => dispatch({ type: "meta", patch: { width } })}
+          />
+          <NumberField
+            label="Alto (H)"
+            value={state.height}
+            min={MIN_CANVAS_SIZE}
+            max={MAX_CANVAS_HEIGHT}
+            onChange={(height) => dispatch({ type: "meta", patch: { height } })}
+          />
+        </div>
+
+        <p className={`text-[10px] tabular-nums ${atMax ? "text-amber-400" : "text-ink-dim/80"}`}>
+          {atMax
+            ? `Límite máximo alcanzado (${MAX_CANVAS_WIDTH} × ${MAX_CANVAS_HEIGHT} px)`
+            : `Mín. ${MIN_CANVAS_SIZE} px · Máx. ${MAX_CANVAS_WIDTH} × ${MAX_CANVAS_HEIGHT} px`}
+        </p>
       </div>
 
-      <div className="mt-1 space-y-2 rounded-lg border border-line bg-canvas/60 p-3 text-[11px]">
+      <div className="border-t border-line/70 pt-3">
+        <SizeSuggestions state={state} dispatch={dispatch} />
+      </div>
+
+      <div className="mt-1 space-y-2 rounded-lg border border-line/80 bg-canvas/60 p-3 text-[11px]">
         <div className="flex items-center justify-between gap-2">
           <span className="font-semibold text-ink">Combinaciones rápidas</span>
           {onOpenGuide && (

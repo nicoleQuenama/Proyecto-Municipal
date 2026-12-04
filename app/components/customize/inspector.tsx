@@ -73,6 +73,7 @@ import { HideOnControls } from "./hide-on-controls";
 import { colorInputValue } from "../format/format-options";
 import { LayersPanel } from "../layers/layers-panel";
 import { BrandGovernanceControls } from "./brand-governance-controls";
+import { SaveAsPreset } from "./save-as-preset";
 
 const fieldClass =
   "h-8 w-full rounded-md border border-line bg-canvas px-2 text-xs text-ink outline-none focus:border-accent";
@@ -1406,6 +1407,9 @@ export function Inspector() {
     >
       {/* key: al cambiar de selección, el editor empieza de cero con lo guardado de esa selección. */}
       <ScopeEditor key={`${block.id}:${scope}`} pageId={ownerPage.id} block={block} def={def} scope={scope} />
+      <div className="mt-3">
+        <SaveAsPreset key={`${block.id}:${scope}:save`} page={ownerPage} block={block} def={def} />
+      </div>
     </DockablePanel>
   );
 }

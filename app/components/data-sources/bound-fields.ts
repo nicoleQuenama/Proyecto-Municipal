@@ -61,7 +61,7 @@ const DEFAULT_FIELD: Record<ElementKind, BoundField> = { rect: "text", ellipse: 
 
 /** La parte que llena este dato en este elemento (lo elegido, si tiene sentido para el tipo). */
 export const fieldOf = (ref: DataRef, kind: ElementKind): BoundField =>
-  ref.as && BOUND_FIELDS[ref.as].kinds.includes(kind) ? ref.as : DEFAULT_FIELD[kind];
+  ref.as && BOUND_FIELDS[ref.as]?.kinds.includes(kind) ? ref.as : DEFAULT_FIELD[kind];
 
 /** Las partes que un elemento puede llenar, para ofrecerlas al elegir. */
 export const fieldsFor = (kind: ElementKind): BoundField[] =>

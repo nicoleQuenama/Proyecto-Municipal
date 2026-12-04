@@ -100,8 +100,6 @@ export function ComponentBuilder({ initial, onClose }: ComponentBuilderProps) {
         <BuilderHeader
           state={state}
           dispatch={dispatch}
-          newId={newId}
-          pageIds={pages.map((page) => page.id)}
           isEditing={isEditing}
           canUndo={canUndo}
           canRedo={canRedo}
@@ -113,7 +111,7 @@ export function ComponentBuilder({ initial, onClose }: ComponentBuilderProps) {
           onClose={onClose}
         />
 
-        <div className="grid min-h-0 flex-1 grid-cols-[16.5rem_1fr_20rem] overflow-hidden">
+        <div className="grid min-h-0 flex-1 grid-cols-[16.5rem_minmax(0,1fr)_20rem] grid-rows-[minmax(0,1fr)] overflow-hidden">
           <ElementToolbar onAdd={addElement} />
 
           <BuilderStage
@@ -123,7 +121,7 @@ export function ComponentBuilder({ initial, onClose }: ComponentBuilderProps) {
             onOpenGuide={() => setGuideOpen(true)}
           />
 
-          <aside aria-label="Propiedades" className="overflow-y-auto border-l border-line bg-panel/30 p-4 shadow-xs">
+          <aside aria-label="Propiedades" className="min-h-0 overflow-y-auto border-l border-line/80 bg-panel/40 p-4 pb-6">
             <PropertiesPanel
               state={state}
               dispatch={dispatch}

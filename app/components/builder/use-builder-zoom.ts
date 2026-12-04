@@ -106,6 +106,15 @@ export function useBuilderZoom(viewport: RefObject<HTMLDivElement | null>, canva
     return () => observer.disconnect();
   }, [viewport]);
 
+  // Si cambia el tamaño del lienzo (por ejemplo, al elegir un preset) y sigue en modo Ajustar, reajusta el zoom.
+  useEffect(() => {
+    const box = viewport.current;
+    if (!box || box.clientWidth === 0 || !fittedRef.current) return;
+    const target = fitScale({ width: box.clientWidth, height: box.clientHeight }, { width: canvas.width, height: canvas.height });
+    current.current = target;
+    setZoomState(target);
+  }, [viewport, canvas.width, canvas.height]);
+
   // Ctrl + rueda: acerca o aleja desde el cursor. La rueda sola desplaza (nativo).
   useEffect(() => {
     const box = viewport.current;

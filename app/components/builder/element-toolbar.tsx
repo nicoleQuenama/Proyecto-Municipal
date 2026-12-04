@@ -254,19 +254,19 @@ export function ElementToolbar({ onAdd }: ElementToolbarProps) {
   });
 
   return (
-    <aside aria-label="Herramientas de elementos" className="flex h-full min-h-0 flex-col border-r border-line bg-panel/30">
-      <div className="shrink-0 border-b border-line p-2.5">
+    <aside aria-label="Herramientas de elementos" className="flex h-full min-h-0 flex-col overflow-hidden border-r border-line/80 bg-panel/40">
+      <div className="shrink-0 border-b border-line/80 p-2.5">
         <h3 className="mb-1.5 text-xs font-semibold text-ink">Elementos y Marcos</h3>
 
         {/* Buscador de herramientas */}
-        <div className="mb-2 flex h-7 items-center gap-1.5 rounded-md bg-canvas px-2 text-xs border border-line focus-within:border-accent">
+        <div className="mb-2 flex h-7 items-center gap-1.5 rounded-md border border-line/80 bg-canvas px-2 text-xs focus-within:border-accent">
           <span className="text-ink-dim">⌕</span>
           <input
             type="search"
             placeholder="Buscar elemento…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent text-[11px] outline-none placeholder:text-ink-dim text-ink"
+            className="w-full bg-transparent text-[11px] text-ink outline-none placeholder:text-ink-dim"
           />
         </div>
 
@@ -280,7 +280,7 @@ export function ElementToolbar({ onAdd }: ElementToolbarProps) {
               className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium transition-colors cursor-pointer ${
                 filter === cat.id
                   ? "bg-accent text-white"
-                  : "bg-canvas text-ink-dim hover:bg-hover hover:text-ink"
+                  : "bg-canvas/80 text-ink-dim hover:bg-hover hover:text-ink"
               }`}
             >
               {cat.label}
@@ -290,7 +290,7 @@ export function ElementToolbar({ onAdd }: ElementToolbarProps) {
       </div>
 
       {/* Lista de herramientas en grilla compacta de 2 columnas con scroll interno seguro */}
-      <div className="min-h-0 flex-1 overflow-y-auto p-2.5 space-y-3">
+      <div className="min-h-0 flex-1 overflow-y-auto p-2.5 pb-6 space-y-3">
         <div className="grid grid-cols-2 gap-1.5 content-start">
           {filtered.map((tool) => (
             <button

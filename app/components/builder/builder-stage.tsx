@@ -27,7 +27,7 @@ export function BuilderStage({
   const pan = usePan(viewport);
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-canvas">
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-canvas">
       <CanvasToolbar
         size={size}
         zoomBar={
@@ -60,9 +60,26 @@ export function BuilderStage({
           }}
         >
           {/* La caja ocupa el tamaño ya escalado; el lienzo se dibuja a escala real y se reduce con transform. */}
-          <div className="shrink-0" style={{ width: size.width * zoom.zoom, height: size.height * zoom.zoom }}>
-            <div style={{ width: size.width, height: size.height, transform: `scale(${zoom.zoom})`, transformOrigin: "0 0" }}>
-              <BuilderCanvas state={state} dispatch={dispatch} />
+          <div className="flex shrink-0 flex-col">
+            <div className="pointer-events-none mb-1.5 flex items-center justify-between gap-3 px-0.5 text-[11px]">
+              <span className="truncate font-medium text-ink-dim">
+                {state.name.trim() || "Marco del componente"}
+              </span>
+              <span className="shrink-0 font-mono text-[10px] text-ink-dim/80 tabular-nums">
+                {size.width} × {size.height} px
+              </span>
+            </div>
+
+            <div className="relative ring-1 ring-white/10" style={{ width: size.width * zoom.zoom, height: size.height * zoom.zoom }}>
+              <div style={{ width: size.width, height: size.height, transform: `scale(${zoom.zoom})`, transformOrigin: "0 0" }}>
+                <BuilderCanvas state={state} dispatch={dispatch} />
+              </div>
+
+              {/* Indicadores visuales de esquina para sugerir redimensionamiento */}
+              <span aria-hidden className="pointer-events-none absolute -top-1 -left-1 h-2 w-2 rounded-xs border border-accent bg-canvas" />
+              <span aria-hidden className="pointer-events-none absolute -top-1 -right-1 h-2 w-2 rounded-xs border border-accent bg-canvas" />
+              <span aria-hidden className="pointer-events-none absolute -bottom-1 -left-1 h-2 w-2 rounded-xs border border-accent bg-canvas" />
+              <span aria-hidden className="pointer-events-none absolute -bottom-1 -right-1 h-2 w-2 rounded-xs border border-accent bg-canvas" />
             </div>
           </div>
         </div>

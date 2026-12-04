@@ -1,4 +1,10 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useAuth } from "../auth/auth-context";
+import { canManageGlobalDesign } from "../auth/global-design";
+import { PaletteSelect } from "../section-colors/palette-select";
+import { useSite } from "../site/site-context";
 import { ColorInput } from "../ui/color-input";
 
 /** Estilo común de los campos de texto y selectores del panel. */
@@ -16,7 +22,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   );
 }
 
-/** Paleta institucional oficial del GAMC para diseño y estandarización visual. */
+/** Paleta institucional oficial del GAMC para diseño y estandarización visual (respaldo si no hay variables cargadas). */
 export const GAMC_BRAND_PALETTE = [
   { name: "Celeste Institucional", hex: "#00A7D6" },
   { name: "Celeste Hover", hex: "#008BB3" },
@@ -33,31 +39,81 @@ export const GAMC_BRAND_PALETTE = [
   { name: "Texto Secundario", hex: "#475569" },
 ] as const;
 
-/** Un color con su campo de texto y atajos a la paleta institucional GAMC. */
-export function ColorField({ label, value, onChange, gradient }: { label: string; value: string; onChange: (v: string) => void; gradient?: boolean }) {
+/**
+ * Un color con acceso directo a la paleta institucional del proyecto (`site.variables` o `GAMC_BRAND_PALETTE`).
+ * Si `brandRequired` está activo y el usuario no gestiona globales, restringe la selección a los colores institucionales.
+ */
+export function ColorField({
+  label,
+  value,
+  onChange,
+  gradient,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  gradient?: boolean;
+}) {
+  const { variables, brandRequired } = useSite();
+  const { currentUser } = useAuth();
+  const canManageGlobals = canManageGlobalDesign(currentUser);
+
+  const colorVars = variables.filter((v) => v.kind === "color");
+  const palette =
+    colorVars.length > 0
+      ? colorVars.map((v) => ({ name: v.name, value: v.value }))
+      : GAMC_BRAND_PALETTE.map((c) => ({ name: c.name, value: c.hex }));
+  const restrictToPalette = !canManageGlobals && !!brandRequired && palette.length > 0;
+  const normalized = value.trim().toLowerCase();
+
   return (
-    <Field label={label}>
-      <ColorInput label={label} value={value} onChange={onChange} gradient={gradient} />
-      <div className="mt-1 flex flex-col gap-1">
-        <span className="text-[10px] text-ink-dim">Paleta institucional GAMC:</span>
-        <div className="flex flex-wrap gap-1">
-          {GAMC_BRAND_PALETTE.map((c) => {
-            const isSelected = value.toLowerCase() === c.hex.toLowerCase();
-            return (
-              <button
-                key={c.hex}
-                type="button"
-                title={`${c.name} (${c.hex})`}
-                onClick={() => onChange(c.hex)}
-                className={`h-4.5 w-4.5 rounded-sm border transition-transform hover:scale-115 cursor-pointer ${
-                  isSelected ? "border-white ring-2 ring-accent" : "border-line/70"
-                }`}
-                style={{ backgroundColor: c.hex }}
-              />
-            );
-          })}
-        </div>
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[11px] text-ink-dim">{label}</span>
+
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`Paleta institucional para ${label}`}>
+        {palette.map((c) => {
+          const active = normalized === c.value.trim().toLowerCase();
+          return (
+            <button
+              key={`${c.name}:${c.value}`}
+              type="button"
+              title={`${c.name} · ${c.value}`}
+              aria-label={`${c.name} (${c.value})`}
+              aria-pressed={active}
+              onClick={() => onChange(c.value)}
+              className={`h-5 w-5 rounded-md border transition-transform hover:scale-110 cursor-pointer ${
+                active ? "border-white ring-2 ring-accent" : "border-line/80"
+              }`}
+              style={{ backgroundColor: c.value }}
+            />
+          );
+        })}
+        {gradient && (
+          <button
+            type="button"
+            title="Sin relleno (transparente)"
+            aria-label="Sin relleno (transparente)"
+            aria-pressed={normalized === "transparent"}
+            onClick={() => onChange("transparent")}
+            className={`flex h-5 w-5 items-center justify-center rounded-md border text-[10px] text-ink-dim transition-transform hover:scale-110 cursor-pointer ${
+              normalized === "transparent" ? "border-accent ring-2 ring-accent" : "border-line/80 bg-canvas"
+            }`}
+          >
+            ∅
+          </button>
+        )}
       </div>
-    </Field>
+
+      {restrictToPalette ? (
+        <div className="flex flex-col gap-1">
+          <PaletteSelect options={palette} value={value} onChange={onChange} />
+          <span className="text-[10px] text-ink-dim/80">
+            Uso de marca obligatorio: colores institucionales.
+          </span>
+        </div>
+      ) : (
+        <ColorInput label={label} value={value} onChange={onChange} gradient={gradient} />
+      )}
+    </div>
   );
 }
