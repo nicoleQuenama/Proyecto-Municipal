@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useConsoleSink } from "../code/console-sink";
-import { useOrigin } from "../code/use-origin";
 import { functionsFor } from "../functions/scope";
 import { useNavigation } from "../navigation/navigation-context";
-import { useSite } from "../site/site-context";
+import { useSiteRef } from "../site/site-context";
 import { SECTION_KEY } from "../site/types";
 import { runAction, type RunContext } from "./actions";
 import { executeCode } from "./execute-code";
@@ -24,9 +23,8 @@ type Props = Partial<Record<"onClick" | "onPointerEnter", () => void>>;
  */
 export function useBehaviors(blockId: string, behaviors: Behavior[], active: boolean) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const { pages, libraries, functions } = useSite();
+  const site = useSiteRef();
   const { followLink } = useNavigation();
-  const origin = useOrigin();
   const sink = useConsoleSink();
   const play = useAnimationPlayer(behaviors, active, ref);
   // Las acciones con retraso pendientes: se cancelan al salir, para no actuar sobre una página que ya no está.
@@ -36,6 +34,8 @@ export function useBehaviors(blockId: string, behaviors: Behavior[], active: boo
   const run = useCallback(
     (trigger: TriggerKind) => {
       const element = ref.current;
+      const { pages, libraries, functions } = site.current;
+      const origin = window.location.origin;
       const api = createApi({ element, blockId, pages, followLink, sink });
 
       for (const behavior of behaviors) {
@@ -65,7 +65,9 @@ export function useBehaviors(blockId: string, behaviors: Behavior[], active: boo
         else fire();
       }
     },
-    [behaviors, blockId, pages, followLink, libraries, functions, origin, play, sink],
+    // `site` es una referencia estable: se lee al ocurrir el evento.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [behaviors, blockId, followLink, play, sink],
   );
 
   // Clic y cursor encima: eventos del propio elemento, según la tabla de disparadores.

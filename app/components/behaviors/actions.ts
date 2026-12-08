@@ -4,6 +4,17 @@ import { countElement, MAX_COUNT_SECONDS } from "./count";
 import { submitForm } from "../forms/submit";
 import { MAX_NOTICE_SECONDS, PLACE_LABELS, showDialog, showToast, TONE_LABELS } from "./notify";
 import { animateElement, EFFECTS, MAX_SECONDS, MIN_SECONDS } from "./effects";
+/** ¿Ya se mostró esto en esta visita? Si no, lo anota (en la sesión del navegador, no en el servidor). */
+function seenThisVisit(key: string): boolean {
+  try {
+    if (sessionStorage.getItem(key)) return true;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // Sin almacenamiento disponible se muestra siempre.
+  }
+  return false;
+}
+
 import type { ActionKind, BehaviorAction, CodeMode } from "./types";
 
 /** Lo que una acción puede hacer en la página mientras se prueba. */
@@ -93,7 +104,11 @@ export const ACTIONS: { [K in ActionKind]: ActionDef<K> } = {
       { key: "url", label: "Enlace al pulsar (opcional)", type: "text", placeholder: "https://…" },
       { key: "label", label: "Texto del enlace", type: "text", placeholder: "Ver detalles" },
     ],
-    run: (action) => void showToast(action.message, action.tone, action.place, action.seconds, { image: action.image, url: action.url, label: action.label }),
+    // Un comunicado sale una sola vez por visita: no vuelve cada vez que se regresa a la página.
+    run: (action) => {
+      if (seenThisVisit(`toast:${action.message}`)) return;
+      showToast(action.message, action.tone, action.place, action.seconds, { image: action.image, url: action.url, label: action.label });
+    },
   },
 
   dialog: {

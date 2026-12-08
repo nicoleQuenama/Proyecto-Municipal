@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { CanvasElement } from "../site/types";
 import { submitForm } from "./submit";
-import { useSite, useSiteDispatch } from "../site/site-context";
-import { useNavigation } from "../navigation/navigation-context";
-import { searchMunicipalContent, type MunicipalSearchHit } from "../search/search-engine";
+import { LiveSearchBox } from "./live-search-box";
 
 /** Lo que comparten todos los controles: el aspecto es el del elemento (relleno, esquinas, tipografía). */
 const look = (element: CanvasElement, bordered: boolean): CSSProperties => ({
@@ -101,192 +99,11 @@ export function ControlContent({ element, live, hasClick }: { element: CanvasEle
     return <RadioGroupControl element={element} spec={spec} wrapper={wrapper} idle={idle} />;
   }
   if (spec.inputType === "search" || spec.name === "search-query" || (spec.placeholder && spec.placeholder.toLowerCase().includes("buscar"))) {
-    return <SearchInputControl element={element} spec={spec} live={live} wrapper={wrapper} />;
+    return <LiveSearchBox element={element} spec={spec} live={live} wrapper={wrapper} look={look(element, true)} />;
   }
   return (
     <div {...wrapper}>
       <input type={spec.inputType ?? "text"} name={spec.name} placeholder={spec.placeholder} tabIndex={live ? 0 : -1} style={look(element, true)} />
-    </div>
-  );
-}
-
-function SearchInputControl({
-  element,
-  spec,
-  live,
-  wrapper,
-}: {
-  element: CanvasElement;
-  spec: NonNullable<CanvasElement["control"]>;
-  live: boolean;
-  wrapper: Record<string, unknown>;
-}) {
-  const site = useSite();
-  const dispatch = useSiteDispatch();
-  const navigation = useNavigation();
-  const [query, setQuery] = useState("");
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const rawHits = live ? searchMunicipalContent(site, query) : [];
-  const hits = rawHits.slice(0, 5);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleSelectHit = (hit: MunicipalSearchHit) => {
-    setIsOpen(false);
-    if (hit.pageId) {
-      dispatch({ type: "page/select", id: hit.pageId });
-      navigation.followLink({ kind: "page", pageId: hit.pageId });
-      if (hit.blockId) {
-        setTimeout(() => {
-          const target = document.querySelector(`[data-block-id="${hit.blockId}"]`) || document.querySelector(`[data-target*="${hit.blockId}"]`);
-          target?.scrollIntoView({ behavior: "smooth", block: "center" });
-        }, 120);
-      }
-    } else {
-      window.dispatchEvent(new CustomEvent("cms:open-search", { detail: { query: hit.title } }));
-    }
-  };
-
-  return (
-    <div
-      {...wrapper}
-      ref={containerRef}
-      style={{
-        ...((wrapper.style as CSSProperties) || {}),
-        position: "relative",
-      }}
-    >
-      <input
-        type="search"
-        name={spec.name}
-        placeholder={spec.placeholder || "Buscar trámites o servicios..."}
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setIsOpen(true);
-        }}
-        onFocus={() => {
-          setIsOpen(true);
-        }}
-        tabIndex={live ? 0 : -1}
-        style={look(element, true)}
-        onKeyDown={
-          live
-            ? (e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  setIsOpen(false);
-                  window.dispatchEvent(new CustomEvent("cms:open-search", { detail: { query } }));
-                } else if (e.key === "Escape") {
-                  setIsOpen(false);
-                }
-              }
-            : undefined
-        }
-      />
-      {live && isOpen && hits.length > 0 && (
-        <div
-          role="listbox"
-          style={{
-            position: "absolute",
-            top: "calc(100% + 6px)",
-            left: 0,
-            right: 0,
-            background: "#ffffff",
-            color: "#1e293b",
-            borderRadius: 8,
-            boxShadow: "0 10px 25px -5px rgba(0,0,0,0.25), 0 8px 10px -6px rgba(0,0,0,0.1)",
-            border: "1px solid #e2e8f0",
-            zIndex: 9999,
-            maxHeight: 320,
-            overflowY: "auto",
-            padding: "6px 0",
-            textAlign: "left",
-          }}
-        >
-          {hits.map((hit) => (
-            <button
-              key={hit.id}
-              type="button"
-              onClick={() => handleSelectHit(hit)}
-              style={{
-                display: "block",
-                width: "100%",
-                padding: "8px 14px",
-                textAlign: "left",
-                background: "transparent",
-                border: "none",
-                cursor: "pointer",
-                borderBottom: "1px solid #f1f5f9",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#f8fafc")}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
-            >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <span style={{ fontWeight: 600, fontSize: 13, color: "var(--color-primario, #0c4a6e)" }}>
-                  {hit.title}
-                </span>
-                <span
-                  style={{
-                    fontSize: 10,
-                    fontWeight: 600,
-                    padding: "2px 6px",
-                    borderRadius: 4,
-                    background: "#e0f2fe",
-                    color: "#0369a1",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {hit.category}
-                </span>
-              </div>
-              <p
-                style={{
-                  margin: "3px 0 0",
-                  fontSize: 11,
-                  color: "#64748b",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {hit.description}
-              </p>
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => {
-              setIsOpen(false);
-              window.dispatchEvent(new CustomEvent("cms:open-search", { detail: { query } }));
-            }}
-            style={{
-              display: "block",
-              width: "100%",
-              padding: "10px 14px",
-              textAlign: "center",
-              fontSize: 12,
-              fontWeight: 600,
-              color: "var(--color-celeste-oscuro, #0284c7)",
-              background: "#f0f9ff",
-              border: "none",
-              cursor: "pointer",
-            }}
-          >
-            Ver todos los resultados en el buscador modal &rarr;
-          </button>
-        </div>
-      )}
     </div>
   );
 }

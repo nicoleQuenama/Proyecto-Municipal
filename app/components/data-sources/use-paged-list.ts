@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useSite } from "../site/site-context";
+import { useSources } from "../site/site-context";
 import type { BlockInstance } from "../site/types";
 import { goToPage, rememberList, usePagingState } from "./paging-store";
 import { clampSize, pagerModel, windowOf, type PagerModel } from "./paging";
@@ -22,7 +22,7 @@ export interface PagedList {
  * esa página (se dibuja entera); si no, se recorta la lista completa. Devuelve null si la sección no está paginada.
  */
 export function usePagedList(block: BlockInstance, data: unknown): PagedList | null {
-  const { sources } = useSite();
+  const sources = useSources();
   const stored = usePagingState(block.id);
   const paging = block.repeatPaging;
   const repeat = block.repeat;

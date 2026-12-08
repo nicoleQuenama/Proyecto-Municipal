@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { FullBleedContext } from "../viewport/page-width";
 import { MIN_BLEED_WIDTH, visiblePaint } from "./full-bleed";
 import { canEditBlock } from "../auth/access";
@@ -50,7 +50,8 @@ import { applyOverrides, type Resolver } from "./overrides";
 import { selectionOf, toggleBlock } from "./multi-select";
 import type { Placement } from "../placement/types";
 import { splitBlocks } from "./rules";
-import { useSite, useSiteDispatch } from "./site-context";
+import { useComponents, usePages, useSiteDispatch, useSiteRef } from "./site-context";
+import { useSiteSelector } from "./site-selector";
 import { useBlockGestures } from "./use-block-gestures";
 import { EditingLayer } from "../canvas-editing/editing-layer";
 import type { Size } from "../canvas-editing/limits";
@@ -76,14 +77,30 @@ interface PageBlockProps {
   slot?: "top" | "body" | "bottom";
 }
 
-/** Un componente colocado en una página, con las reglas de apariencia y su formato propio aplicados. */
-function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
-  const { components, pages, selectedId, selectedElementId, alsoSelectedIds, selectedBlockIds, libraries } = useSite();
+const NO_PAGES: Page[] = [];
+
+/**
+ * Un componente colocado en una página, con las reglas de apariencia y su formato propio aplicados.
+ * Lee del sitio solo lo suyo (con selectores), así que mover o seleccionar otra sección no lo redibuja.
+ */
+function PageBlockView({ page, block, interactive, slot }: PageBlockProps) {
+  const components = useSiteSelector((s) => s.components);
+  const libraries = useSiteSelector((s) => s.libraries);
+  const picked = useSiteSelector((s) => s.selectedId === block.id);
+  const selectedElementId = useSiteSelector((s) => (s.selectedId === block.id ? s.selectedElementId : null));
+  const alsoSelectedIds = useSiteSelector((s) => (s.selectedId === block.id ? s.alsoSelectedIds : undefined));
+  const inMultiple = useSiteSelector((s) => Boolean(s.selectedBlockIds?.includes(block.id)));
+  const usesOfComponent = useSiteSelector((s) => s.pages.reduce((n, p) => n + p.blocks.filter((b) => b.componentId === block.componentId).length, 0));
+  const siteNow = useSiteRef();
+  /** La selección de secciones al ocurrir algo (un clic, un arrastre): leerla al dibujar volvería a dibujar todas. */
+  const currentSelection = () => selectionOf({ selectedId: siteNow.current.selectedId, selectedBlockIds: siteNow.current.selectedBlockIds });
   const dispatch = useSiteDispatch();
   const { settings: canvasSettings } = useCanvasSettings();
   const scope = canvasSettings.scope;
   const styles = useStyles(page.id);
   const { mode, followLink } = useNavigation();
+  // Las páginas solo hacen falta al probar el sitio (para nombrar los destinos de los enlaces).
+  const pages = useSiteSelector((s) => (mode === "preview" ? s.pages : NO_PAGES));
   const { openFormatMenu } = useFormatMenu();
   const withParams = useLinkResolver(block);
   const fullPage = useContext(FullBleedContext);
@@ -119,10 +136,7 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
   // Encabezado, barra de navegación o pie (o sección en flujo): su ancho lo decide la página, no sus manijas.
   const widthLocked = !!def && (flow || isNavOrFooter(def, isHeaderOrFooter));
 
-  const isSharedComponent = useMemo(() => {
-    if (!def) return false;
-    return pages.flatMap((p) => p.blocks).filter((b) => b.componentId === def.id).length > 1;
-  }, [pages, def]);
+  const isSharedComponent = Boolean(def) && usesOfComponent > 1;
 
   const saveComponent = useCallback(
     (updated: ComponentDef): ComponentDef => {
@@ -182,7 +196,7 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
   const isBlockLocked = Boolean(block.locked);
   // Con acceso limitado se remarca lo que sí puede cambiar y se atenúa el resto.
   const limited = interactive && mode === "edit" && !!currentUser?.access?.scope;
-  const selected = editing && block.id === selectedId;
+  const selected = editing && picked;
   // Un bloque de código puro (la plantilla «Bloque de código») es solo su iframe. Una sección de plantilla que
   // además tiene código propio pinta su componente y, debajo, el iframe con ese código.
   const blockCode = codeOf(block, components);
@@ -234,7 +248,7 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
   const move = usePlacementDrag({
     enabled: canDragPlacement,
     onBegin: () => {
-      const ids = selectionOf({ selectedId, selectedBlockIds });
+      const ids = currentSelection();
       const group = ids.length > 1 && ids.includes(block.id) ? page.blocks.filter((b) => ids.includes(b.id) && b.placement) : [];
       groupOrigins.current = group.length > 1 ? Object.fromEntries(group.map((b) => [b.id, b.placement!])) : null;
     },
@@ -251,7 +265,7 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
     enabled: editing && !adaptive && !isBlockLocked,
     blockId: block.id,
     onReorder: (beforeId) => {
-      const group = selectionOf({ selectedId, selectedBlockIds });
+      const group = currentSelection();
       dispatch({ type: "block/reorder", pageId: page.id, blockId: block.id, alsoIds: group.length > 1 && group.includes(block.id) ? group : undefined, beforeId });
     },
   });
@@ -309,7 +323,7 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
   const select = () => dispatch({ type: "block/select", id: block.id });
   // Ctrl o Mayús + clic: esta sección se suma a la selección (o se quita si ya estaba), para mover o borrar varias a la vez.
   const toggleSelect = () =>
-    dispatch({ type: "block/select-many", ids: toggleBlock(selectionOf({ selectedId, selectedBlockIds }), block.id), pageId: page.id });
+    dispatch({ type: "block/select-many", ids: toggleBlock(currentSelection(), block.id), pageId: page.id });
   // Una figura dibujada mide exactamente lo dibujado: sin relleno ni fondo de caja.
   const box = def.drawn ? { padding: 0 } : boxStyle(styles.block(def));
   const css = customCss(block);
@@ -417,7 +431,7 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
     onSelect: (elementId, add) => {
       if (!interactive) return;
       // Con otra sección ya seleccionada, Ctrl+clic en esta suma la sección entera (no solo uno de sus elementos).
-      if (add && !selected && selectionOf({ selectedId, selectedBlockIds }).length > 0) return toggleSelect();
+      if (add && !selected && currentSelection().length > 0) return toggleSelect();
       if (!add || !selected) select();
       if (!isBlockLocked) {
         dispatch({ type: "element/select", id: elementId, add: add && selected });
@@ -476,7 +490,7 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
             ? "w-full"
             : "w-fit"
       } ${customClasses(block, SECTION_KEY, def).includes("mx-auto") ? "mx-auto" : ""} max-w-full ${
-        (selected && selectedElementId === null) || (editing && selectedBlockIds?.includes(block.id))
+        (selected && selectedElementId === null) || (editing && inMultiple)
           ? isBlockLocked
             ? "ring-2 ring-amber-500/80"
             : "ring-2 ring-accent"
@@ -495,6 +509,8 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
         paddingBottom: block.box?.paddingY !== undefined ? `${block.box.paddingY}px` : undefined,
         ...(block.box?.blend ? { mixBlendMode: block.box.blend } : {}),
         ...placementStyle(placement),
+        // El encabezado se queda fijo arriba al desplazar la página: la navegación siempre está a mano.
+        ...(slot === "top" && !placement && block.menu ? { position: "sticky" as const, top: 0, zIndex: 40 } : {}),
         // Una sección colocada de ancho completo (o pantalla completa) llega a los bordes de la página, no al ancho del diseño.
         ...(fullPage && placement && !placement.fixed && stretches(block.box?.span) ? { left: 0, width: "100%", maxWidth: "none" } : {}),
         // Una sección fija que ocupa todo el ancho o la pantalla cubre la ventana entera (pantalla de carga, barra fija).
@@ -754,6 +770,8 @@ function PageBlock({ page, block, interactive, slot }: PageBlockProps) {
   );
 }
 
+const PageBlock = memo(PageBlockView);
+
 interface PageBlocksProps {
   page: Page;
   /** Solo los bloques de la página actual se seleccionan y se quitan. */
@@ -764,7 +782,8 @@ interface PageBlocksProps {
 
 /** Los componentes colocados en una página. */
 export function PageBlocks({ page, interactive, slot }: PageBlocksProps) {
-  const { components, pages } = useSite();
+  const components = useComponents();
+  const pages = usePages();
   const styles = useStyles(page.id);
 
   const { device } = useViewport();

@@ -21,7 +21,7 @@ import { CodeButton } from "./code-button";
 import { elementBaseCss } from "./element-style";
 import { InlineTextEditor } from "./inline-text-editor";
 import { targetKey } from "./custom-code";
-import { useCurrentPage } from "./site-context";
+import { useCurrentPageId } from "./site-context";
 import { SECTION_KEY, type CanvasElement, type ComponentDef, type ElementKind, type Page } from "./types";
 import { uniqueElements } from "./unique-elements";
 import type { BlockGestures } from "./use-block-gestures";
@@ -308,10 +308,10 @@ function PositionedElement({
   // tiene returns tempranos (oculto, probar, editar) y los hooks no pueden quedar detrás de ellos.
   const [dropIndicator, setDropIndicator] = useState<"before" | "after" | null>(null);
   const [mediaOver, setMediaOver] = useState(false);
-  const currentPage = useCurrentPage();
+  const currentPageId = useCurrentPageId();
   // El «enlace activo» solo marca textos sueltos del menú: un botón (con relleno) conserva su color.
   const hasFill = !!element.fill && element.fill !== "transparent" && element.fill !== "none";
-  const activeLink = !hasFill && isCurrentPageLink(interaction?.links[element.id], currentPage?.id);
+  const activeLink = !hasFill && isCurrentPageLink(interaction?.links[element.id], currentPageId);
 
   const box: CSSProperties = { left: element.x, top: element.y, width: shown.width, height: shown.height };
   // Un dato que cambia el ancho, el alto o el color se pinta en el contenedor (ahí está el CSS base).
@@ -558,17 +558,10 @@ function PositionedElement({
                   ...(element.kind === "rect" || element.kind === "ellipse" ? { role: "image" } : {}),
                 });
                 interaction.onSelect(element.id, false);
-              } catch {
-                const reader = new FileReader();
-                reader.onload = () => {
-                  const dataUrl = String(reader.result);
-                  interaction.onUpdateElement?.(element.id, {
-                    src: dataUrl,
-                    ...(element.kind === "rect" || element.kind === "ellipse" ? { role: "image" } : {}),
-                  });
-                  interaction.onSelect(element.id, false);
-                };
-                reader.readAsDataURL(file);
+              } catch (error) {
+                // Nunca se incrusta el archivo en el diseño: las imágenes viven en ImageKit.
+                const { showToast } = await import("../behaviors/notify");
+                showToast(error instanceof Error ? error.message : "No se pudo subir la imagen.", "error", "top", 4);
               }
               return;
             }

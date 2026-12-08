@@ -2,7 +2,7 @@
 
 import { useEffect, type RefObject } from "react";
 import { durationOf, playAnimation } from "../animation/play";
-import { useSite } from "../site/site-context";
+import { useSiteRef } from "../site/site-context";
 import { animationKey, idsOf } from "./animation-ids";
 import { scrollProgress } from "./scroll-progress";
 import type { Behavior } from "./types";
@@ -12,14 +12,14 @@ import type { Behavior } from "./types";
  * según lo que la pieza ha subido por la pantalla.
  */
 export function useScrollScrub(ref: RefObject<HTMLElement | null>, behaviors: Behavior[], active: boolean) {
-  const { pages } = useSite();
+  const site = useSiteRef();
   const key = animationKey(behaviors, ["scroll"]);
 
   useEffect(() => {
     const element = ref.current;
     if (!active || !key || !element) return;
 
-    const animations = pages.flatMap((p) => p.animations ?? []).filter((a) => idsOf(key).includes(a.id));
+    const animations = site.current.pages.flatMap((p) => p.animations ?? []).filter((a) => idsOf(key).includes(a.id));
     const scrubbed = animations.map((a) => ({
       total: durationOf(a.steps),
       playback: playAnimation(document, a.steps, { autoplay: false, respectReducedMotion: true }),
@@ -38,5 +38,5 @@ export function useScrollScrub(ref: RefObject<HTMLElement | null>, behaviors: Be
       window.removeEventListener("resize", update);
       scrubbed.forEach(({ playback }) => playback.cancel());
     };
-  }, [ref, active, key, pages]);
+  }, [ref, active, key, site]);
 }

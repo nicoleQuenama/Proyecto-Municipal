@@ -5,7 +5,7 @@ import { Carousel } from "../responsive/carousel";
 import { foldOf } from "../responsive/fold-model";
 import { CellWidth } from "../responsive/available-context";
 import { availableWidth, isAdaptive } from "../responsive/devices";
-import { useSite } from "../site/site-context";
+import { useComponents, useSources } from "../site/site-context";
 import type { BlockInstance } from "../site/types";
 import { useViewport } from "../viewport/viewport-context";
 import { cellWidth, columnsFor } from "./grid-columns";
@@ -42,7 +42,8 @@ export function RepeatedBlock(props: RepeatedBlockProps) {
 }
 
 function RepeatedList({ block, children, margin }: RepeatedBlockProps) {
-  const { sources, components } = useSite();
+  const sources = useSources();
+  const components = useComponents();
   const { device } = useViewport();
   const { state } = useSourceData(sources.find((s) => s.id === block.repeat?.sourceId));
 

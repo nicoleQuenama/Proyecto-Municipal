@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useCurrentPage, useSite } from "../site/site-context";
+import { useSiteSelector } from "../site/site-selector";
 import type { ComponentDef } from "../site/types";
 import { styleComponent } from "./apply";
 import { computeStyle, resolveValue } from "./resolve";
@@ -13,8 +13,9 @@ import { styleTarget } from "../site/categories";
  * Sin argumentos son los de la página actual; con un id, los de esa página (para verlas lado a lado).
  */
 export function useStyles(forPageId?: string) {
-  const { variables, rules } = useSite();
-  const currentId = useCurrentPage().id;
+  const variables = useSiteSelector((s) => s.variables);
+  const rules = useSiteSelector((s) => s.rules);
+  const currentId = useSiteSelector((s) => (s.pages.find((page) => page.id === s.currentPageId) ?? s.pages[0]).id);
   const pageId = forPageId ?? currentId;
 
   return useMemo(() => {

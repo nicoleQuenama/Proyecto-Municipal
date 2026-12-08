@@ -8,7 +8,7 @@ import { useShapeDrawing } from "../drawing/use-shape-drawing";
 import { ModalLayer } from "../modal/modal-layer";
 import { PageGuidesProvider } from "../placement/page-guides";
 import { usePlacedExtent } from "../placement/use-placed-extent";
-import { DROP_ATTRIBUTE, pageDrop, useNavigation } from "../navigation/navigation-context";
+import { DROP_ATTRIBUTE, pageDrop, useConnection, useNavigation } from "../navigation/navigation-context";
 import { usePageCode } from "../behaviors/use-page-code";
 import { MediaList } from "../media/media-list";
 import { VisibilityEye } from "../site/visibility-eye";
@@ -26,6 +26,7 @@ import { useDeleteKey } from "../site/use-delete-key";
 import { useDeselect } from "../site/use-deselect";
 import type { Page } from "../site/types";
 import { boxStyle } from "../styles/apply";
+import { useStaggeredMount } from "./use-staggered-mount";
 import { useStyles } from "../styles/use-styles";
 import { TitleCanvas } from "../title-editor/title-editor";
 import { CANVAS_SURFACE_ID } from "./fit-zoom";
@@ -194,7 +195,8 @@ export function PageArtboard({ page, active, tiled, production = false, shellPag
   const { device, zoom, focusMode, setFocusMode } = useViewport();
   const styles = useStyles(page.id);
   const dispatch = useSiteDispatch();
-  const { mode, hotDrop, transition, transitionKey } = useNavigation();
+  const { mode, transition, transitionKey } = useNavigation();
+  const { hotDrop } = useConnection();
   const { currentUser } = useAuth();
   const unitNames = useUnitNames();
   const unitName = page.unitId ? unitNames.find((u) => u.id === page.unitId)?.name : null;
@@ -248,8 +250,11 @@ export function PageArtboard({ page, active, tiled, production = false, shellPag
   const isHot = hotDrop === pageDrop(page.id);
 
   const { pages, components } = useSite();
+  // La página que se edita (o la vista previa) sale enseguida; las demás del lienzo, una a una.
+  const drawn = useStaggeredMount(!tiled || active || production);
   const pageBlocksSlot = splitBlocks(page, components, pages);
   const shellBlocksSlot = shellPage ? splitBlocks(shellPage, components, pages) : null;
+  const borderWidth = Math.max(2, Math.round(2.5 / scale));
   const hasTopHeader = !page.hideHeader && (shellBlocksSlot && shellBlocksSlot.top.length > 0 ? true : pageBlocksSlot.top.length > 0);
   const hasBottomFooter = !page.hideFooter && pageBlocksSlot.bottom.length > 0;
   const pagePt = hasTopHeader ? "0rem" : "3rem";
@@ -473,7 +478,9 @@ export function PageArtboard({ page, active, tiled, production = false, shellPag
             ...boxStyle(styles.page),
             ...(page.color ? { background: page.color } : {}),
             ...sideStyle,
-            border: !production ? `${Math.max(2, Math.round(2.5 / scale))}px solid ${unitColor.border}` : undefined,
+            border: !production ? `${borderWidth}px solid ${unitColor.border}` : undefined,
+            // El borde de edición queda fuera del ancho del dispositivo: dentro, la hoja mide exactamente lo que mide en la página real.
+            marginInline: !production ? -borderWidth : undefined,
             // Los bordes de la página son rectos: la esquina redondeada solo existía en el lienzo de edición.
             borderRadius: 0,
             boxShadow: !production
@@ -499,6 +506,7 @@ export function PageArtboard({ page, active, tiled, production = false, shellPag
           {mode === "edit" && !production && <CommentLayer page={page} />}
           {mode === "edit" && !production && <PeerCursors pageId={page.id} />}
           {fullWidth && <style>{"[data-site-page] [data-placed]:not([data-bleed]){margin-left:var(--cms-offset)!important}"}</style>}
+          {drawn && (
           <FullBleedContext value={fullWidth}>
           <PageGuidesProvider>
           {/* La cabecera del sitio no lleva `key`: al navegar sigue siendo el mismo elemento del DOM. */}
@@ -527,6 +535,7 @@ export function PageArtboard({ page, active, tiled, production = false, shellPag
           </div>
           </PageGuidesProvider>
           </FullBleedContext>
+          )}
         </div>
 
         {tiled && !active && mode === "edit" && (

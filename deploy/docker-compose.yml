@@ -1,0 +1,73 @@
+# Despliegue de Web Municipal en el servidor de aplicaciones (192.168.104.68).
+#   docker compose -p web-municipal --env-file /opt/web-municipal/.env -f deploy/docker-compose.yml up -d --build
+# Los secretos viven SOLO en el archivo .env del servidor (plantilla: deploy/env.production.example), nunca en el repositorio.
+name: web-municipal
+services:
+  frontend:
+    build: { context: .., dockerfile: deploy/Dockerfile.frontend }
+    restart: unless-stopped
+    ports: ["4002:4002"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?}
+      AUTH_SECRET: ${AUTH_SECRET:?}
+      DATA_KEY: ${DATA_KEY:?}
+      APP_URL: ${APP_URL:?}
+      PORTAL_ORG_SLUG: ${PORTAL_ORG_SLUG:-portal}
+      # Dónde se conecta el navegador al tiempo real (puerto publicado del backend).
+      REALTIME_PORT: "3003"
+      REALTIME_URL: ${REALTIME_URL:-}
+      IMAGEKIT_PUBLIC_KEY: ${IMAGEKIT_PUBLIC_KEY:-}
+      IMAGEKIT_PRIVATE_KEY: ${IMAGEKIT_PRIVATE_KEY:-}
+      IMAGEKIT_URL_ENDPOINT: ${IMAGEKIT_URL_ENDPOINT:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4002/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  backend:
+    build: { context: .., dockerfile: deploy/Dockerfile.backend }
+    restart: unless-stopped
+    ports: ["3003:3003"]
+    depends_on:
+      redis: { condition: service_healthy }
+    environment:
+      NODE_ENV: production
+      REALTIME_PORT: "3003"
+      AUTH_SECRET: ${AUTH_SECRET:?}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?}@redis:6379
+
+  # Redis: sin puerto publicado (solo la red interna de compose) y con contraseña.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Migraciones: `docker compose ... run --rm migrate`. Es el único con la conexión de administrador (dueño de las tablas).
+  migrate:
+    build: { context: .., dockerfile: deploy/Dockerfile.frontend }
+    profiles: ["tools"]
+    environment:
+      DATABASE_ADMIN_URL: ${DATABASE_ADMIN_URL:?}
+      DATABASE_URL: ${DATABASE_URL:?}
+      PORTAL_ORG_SLUG: ${PORTAL_ORG_SLUG:-portal}
+    command: ["node", "--experimental-strip-types", "scripts/db-setup.mts", "--sin-datos"]
+
+volumes:
+  redis-data:

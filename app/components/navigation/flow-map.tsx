@@ -4,7 +4,7 @@ import { useSite, useSiteDispatch } from "../site/site-context";
 import type { Page } from "../site/types";
 import { externalLinkCount, flowEdges } from "./links";
 import { routeOf } from "../site/rules";
-import { DROP_ATTRIBUTE, EXTERNAL_DROP, pageDrop, useNavigation } from "./navigation-context";
+import { DROP_ATTRIBUTE, EXTERNAL_DROP, pageDrop, useConnection } from "./navigation-context";
 
 const WIDTH = 300;
 const HEIGHT = 230;
@@ -44,7 +44,7 @@ const shortName = (page: Page) => (page.name.length > 11 ? `${page.name.slice(0,
 export function FlowMap() {
   const { pages, components, currentPageId } = useSite();
   const dispatch = useSiteDispatch();
-  const { hotDrop, connecting } = useNavigation();
+  const { hotDrop, connecting } = useConnection();
 
   const points = layout(pages.length);
   const positionOf = new Map(pages.map((page, index) => [page.id, points[index]]));

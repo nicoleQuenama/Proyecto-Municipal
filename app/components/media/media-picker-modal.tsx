@@ -81,16 +81,8 @@ export function MediaPickerModal({
     setUploading(true);
     setUploadError(null);
     try {
-      let finalSrc = "";
-      try {
-        finalSrc = await uploadMedia(file, site.activeUnitId ?? null);
-      } catch {
-        finalSrc = await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.readAsDataURL(file);
-        });
-      }
+      // Si la subida a ImageKit falla se muestra el error: nunca se incrusta la imagen en el diseño.
+      const finalSrc = await uploadMedia(file, site.activeUnitId ?? null);
 
       const newAsset: ProjectMediaAsset = {
         id: crypto.randomUUID(),

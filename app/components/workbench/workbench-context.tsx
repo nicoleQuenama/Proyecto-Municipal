@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { hasPermission, useAuth } from "../auth/auth-context";
-import { useSite } from "../site/site-context";
+import { useSiteRef } from "../site/site-context";
 import { useToast } from "../ui/toast";
 import { fileId, sameFile, type FileRef } from "./file-ref";
 import { selectionFile } from "./selection-file";
@@ -34,7 +34,7 @@ export function useWorkbench() {
 
 /** Guarda si el editor de código está abierto, y con qué pestañas. */
 export function WorkbenchProvider({ children }: { children: ReactNode }) {
-  const site = useSite();
+  const site = useSiteRef();
   const { currentUser } = useAuth();
   const toast = useToast();
   const [state, setState] = useState<WorkbenchState>(CLOSED);
@@ -46,7 +46,7 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
         toast.error("No puedes abrir el editor de código: tu cuenta no tiene ese permiso.");
         return;
       }
-      const target = ref ?? selectionFile(site);
+      const target = ref ?? selectionFile(site.current);
       setState((current) => ({
         open: true,
         tabs: current.tabs.some((tab) => sameFile(tab, target)) ? current.tabs : [...current.tabs, target],

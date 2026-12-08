@@ -1,0 +1,12 @@
+# Backend de tiempo real (WebSockets) — puerto 3003. Contexto de construcción: la raíz del repositorio.
+# Solo necesita `ws` y `redis` (mismas versiones que package.json), no todo el árbol de dependencias de la web.
+FROM node:24-slim
+WORKDIR /app
+RUN corepack enable && echo '{"name":"portal-realtime","private":true}' > package.json \
+    && pnpm add ws@^8.22.1 redis@^6.3.1
+
+COPY realtime ./realtime
+
+ENV NODE_ENV=production REALTIME_PORT=3003
+EXPOSE 3003
+CMD ["node", "--experimental-strip-types", "realtime/server.mts"]

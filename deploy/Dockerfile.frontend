@@ -1,0 +1,17 @@
+# Frontend (Next.js: editor + API) — puerto 4002. Contexto de construcción: la raíz del repositorio.
+FROM node:24-slim
+ENV NEXT_TELEMETRY_DISABLED=1 CI=true
+WORKDIR /app
+RUN corepack enable
+
+# Dependencias primero: se reutiliza la capa mientras no cambien package.json / pnpm-lock.yaml.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+
+COPY . .
+RUN pnpm exec next build
+
+ENV NODE_ENV=production PORT=4002
+EXPOSE 4002
+# Solo la web: el tiempo real corre en su propio contenedor (Dockerfile.backend).
+CMD ["node", "node_modules/next/dist/bin/next", "start", "-p", "4002"]

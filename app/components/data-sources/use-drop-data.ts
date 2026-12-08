@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { usePageParams } from "../dynamic/params-context";
-import { useSite, useSiteDispatch } from "../site/site-context";
+import { useSources, useSiteDispatch } from "../site/site-context";
 import type { BlockInstance, CanvasElement } from "../site/types";
 import { planDrop } from "./drop-plan";
 import { peek } from "./source-store";
@@ -10,7 +10,7 @@ import type { DataRef } from "./types";
 
 /** Qué hace una sección al soltarle una clave de una API: enlazar, repetir o rellenar, según el tipo de dato. */
 export function useDropData(pageId: string, block: BlockInstance, elements: CanvasElement[]) {
-  const { sources } = useSite();
+  const sources = useSources();
   const dispatch = useSiteDispatch();
   const params = usePageParams();
 

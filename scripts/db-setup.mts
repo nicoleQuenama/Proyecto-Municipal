@@ -54,4 +54,5 @@ await sql.unsafe(`alter role ${user} set idle_in_transaction_session_timeout = '
 await sql.unsafe(`alter role ${user} set lock_timeout = '2s'`);
 await sql.end();
 
-await import("./db-seed.mts");
+// Con --sin-datos (despliegues reales) solo se migra: nada de cuentas de prueba.
+if (!process.argv.includes("--sin-datos")) await import("./db-seed.mts");

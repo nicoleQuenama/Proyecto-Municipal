@@ -79,3 +79,6 @@ desktop.ini
 /coverage/
 /test-results/
 /playwright-report/
+
+# guía personal de despliegue (pasos y notas privadas, no se publica)
+/DEPLOY-LOCAL.md

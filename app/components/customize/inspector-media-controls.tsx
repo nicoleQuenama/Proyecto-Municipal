@@ -100,15 +100,10 @@ export function InspectorMediaControls({
           src: uploadedUrl,
           ...(isShape ? { role: "image" } : {}),
         });
-      } catch {
-        const reader = new FileReader();
-        reader.onload = () => {
-          patchElement({
-            src: String(reader.result),
-            ...(isShape ? { role: "image" } : {}),
-          });
-        };
-        reader.readAsDataURL(file);
+      } catch (error) {
+        // Nunca se incrusta el archivo en el diseño: las imágenes viven en ImageKit.
+        const { showToast } = await import("../behaviors/notify");
+        showToast(error instanceof Error ? error.message : "No se pudo subir la imagen.", "error", "top", 4);
       }
     }
   };

@@ -44,17 +44,21 @@ const SAFE_URL = /^(https?:|mailto:)/i;
 export function showToast(message: string, tone: NoticeTone, place: NoticePlace, seconds: number, extras: ToastExtras = {}): HTMLElement {
   const toast = el(
     {
-      position: "fixed", zIndex: "2147483000", maxWidth: "min(360px, 90vw)", padding: "12px 16px", borderRadius: "10px",
-      background: "#111827", color: "#fff", font: "14px system-ui, sans-serif", borderLeft: `4px solid ${TONE_COLORS[tone]}`,
-      boxShadow: "0 8px 24px rgba(0,0,0,.35)", transition: "opacity .25s", ...PLACE_STYLES[place],
+      position: "fixed", zIndex: "2147483000", maxWidth: "min(380px, 92vw)", padding: "14px 18px 17px", borderRadius: "14px", overflow: "hidden",
+      background: "#ffffff", color: "#0f172a", fontFamily: "inherit", fontSize: "15px", fontWeight: "500", border: "1px solid #e2e8f0",
+      borderLeft: `5px solid ${TONE_COLORS[tone]}`, boxShadow: "0 18px 40px -12px rgba(15,23,42,.35), 0 2px 6px rgba(15,23,42,.08)",
+      opacity: "0", translate: "0 12px", transition: "opacity .3s ease, translate .3s cubic-bezier(.2,.7,.2,1)", ...PLACE_STYLES[place],
     },
     extras.image || extras.url ? undefined : message,
   );
   toast.setAttribute("role", "status");
   if (extras.image || extras.url) fillRichToast(toast, message, extras);
   document.body.append(toast);
+  addProgress(toast, seconds, TONE_COLORS[tone]);
+  requestAnimationFrame(() => Object.assign(toast.style, { opacity: "1", translate: "0 0" }));
   const close = () => {
     toast.style.opacity = "0";
+    toast.style.translate = "0 8px";
     setTimeout(() => toast.remove(), 260);
   };
   // Con enlace o imagen la persona necesita tiempo: no se va mientras el puntero esté encima.
@@ -67,6 +71,14 @@ export function showToast(message: string, tone: NoticeTone, place: NoticePlace,
   return toast;
 }
 
+/** La barra del borde inferior que se vacía mientras corre el tiempo del aviso. */
+function addProgress(toast: HTMLElement, seconds: number, color: string) {
+  const total = Math.min(MAX_NOTICE_SECONDS, Math.max(0.5, seconds));
+  const bar = el({ position: "absolute", left: "0", bottom: "0", height: "3px", width: "100%", background: color, opacity: ".55", transition: `width ${total}s linear` });
+  toast.append(bar);
+  requestAnimationFrame(() => requestAnimationFrame(() => (bar.style.width = "0%")));
+}
+
 /** El contenido de un aviso con imagen y/o enlace: miniatura, mensaje, enlace y botón de cerrar. */
 function fillRichToast(toast: HTMLElement, message: string, { image, url, label }: ToastExtras) {
   toast.style.display = "flex";
@@ -77,10 +89,10 @@ function fillRichToast(toast: HTMLElement, message: string, { image, url, label 
     const thumb = document.createElement("img");
     thumb.src = image;
     thumb.alt = "";
-    Object.assign(thumb.style, { width: "72px", height: "72px", objectFit: "cover", borderRadius: "6px", flex: "none" });
+    Object.assign(thumb.style, { width: "76px", height: "76px", objectFit: "cover", borderRadius: "10px", flex: "none" });
     toast.append(thumb);
   }
-  const text = el({ lineHeight: "1.4" });
+  const text = el({ lineHeight: "1.45" });
   text.append(el({}, message));
   if (url && SAFE_URL.test(url)) {
     const link = document.createElement("a");
@@ -88,14 +100,14 @@ function fillRichToast(toast: HTMLElement, message: string, { image, url, label 
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = label || "Ver más";
-    Object.assign(link.style, { display: "inline-block", marginTop: "6px", color: "#7dd3fc", fontWeight: "600", textDecoration: "underline" });
+    Object.assign(link.style, { display: "inline-block", marginTop: "10px", padding: "7px 14px", borderRadius: "8px", background: "#00A7D6", color: "#fff", fontSize: "13px", fontWeight: "600", textDecoration: "none" });
     text.append(link);
   }
   const close = document.createElement("button");
   close.setAttribute("data-toast-close", "");
   close.setAttribute("aria-label", "Cerrar aviso");
   close.textContent = "×";
-  Object.assign(close.style, { position: "absolute", top: "4px", right: "8px", border: "0", background: "transparent", color: "#fff", fontSize: "20px", cursor: "pointer" });
+  Object.assign(close.style, { position: "absolute", top: "6px", right: "10px", border: "0", background: "transparent", color: "#64748b", fontSize: "22px", lineHeight: "1", cursor: "pointer" });
   toast.append(text, close);
 }
 

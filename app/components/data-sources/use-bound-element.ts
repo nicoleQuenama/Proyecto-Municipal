@@ -1,6 +1,6 @@
 "use client";
 
-import { useSite } from "../site/site-context";
+import { useSources } from "../site/site-context";
 import type { CanvasElement } from "../site/types";
 import { BOUND_FIELDS, fieldOf } from "./bound-fields";
 import { useRepeatIndex } from "./repeat-context";
@@ -10,7 +10,7 @@ import { useSourceData } from "./use-source-data";
 
 /** El elemento con el dato de su API puesto (si está enlazado y ya llegó); si no, tal cual. */
 export function useBoundElement(element: CanvasElement, binding: DataRef | undefined, repeat: DataRef | undefined): CanvasElement {
-  const { sources } = useSite();
+  const sources = useSources();
   const index = useRepeatIndex();
   const { state } = useSourceData(sources.find((s) => s.id === binding?.sourceId));
 

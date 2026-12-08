@@ -4,6 +4,24 @@ import { defaultMenu, menuSplit } from "./menu-model";
 import { stackLayout } from "./stack-layout";
 import type { AutoStrategy } from "./types";
 
+const LOGO = { maxHeight: 36, maxWidth: 130, gap: 12, left: 16 };
+const isLogo = (el: ComponentDef["elements"][number]) =>
+  el.x < 240 && (el.kind === "image" || el.role === "image") && !el.text?.trim() && el.width / el.height > 0;
+
+/** Las imágenes de la izquierda (logos) en fila: alto de hasta 36 px, ancho de hasta 130, respetando su proporción. */
+function placeLogos(def: ComponentDef, barHeight: number): Map<string, { x: number; y: number; width: number; height: number }> {
+  const out = new Map<string, { x: number; y: number; width: number; height: number }>();
+  let cursor = LOGO.left;
+  for (const el of def.elements.filter(isLogo).sort((a, b) => a.x - b.x)) {
+    const scale = Math.min(LOGO.maxHeight / el.height, LOGO.maxWidth / el.width);
+    const width = Math.round(el.width * scale);
+    const height = Math.round(el.height * scale);
+    out.set(el.id, { x: cursor, y: Math.round((barHeight - height) / 2), width, height });
+    cursor += width + LOGO.gap;
+  }
+  return out;
+}
+
 /** Ajusta la cabecera en modo menú: barra compacta horizontal de 64px con marca y botón. */
 export function navbarMenuLayout(def: ComponentDef, available: number): ComponentDef {
   const isNav =
@@ -20,17 +38,15 @@ export function navbarMenuLayout(def: ComponentDef, available: number): Componen
   }
 
   const height = 64;
+  const logos = placeLogos(def, height);
   const elements = def.elements.map((el) => {
     // Fondo de la cabecera que llena el ancho disponible
     if (el.kind === "rect" && !el.text?.trim() && el.x === 0 && el.y === 0 && el.width >= def.width * 0.8) {
       return { ...el, x: 0, y: 0, width: available, height };
     }
-    // Icono o logo institucional
-    if (el.x < 120 && (el.kind === "rect" || el.kind === "image" || el.kind === "icon" || el.kind === "ellipse" || el.role === "image") && (!el.text || !el.text.trim())) {
-      const elH = Math.min(el.height, 40);
-      const elW = Math.min(el.width, 40);
-      return { ...el, x: 16, y: Math.round((height - elH) / 2), width: elW, height: elH };
-    }
+    // Logos de la marca: de buen tamaño (alto 36 como máximo), uno tras otro y sin deformarse.
+    const logo = logos.get(el.id);
+    if (logo) return { ...el, ...logo };
     // Título de la marca
     if (el.role === "heading" || el.kind === "text") {
       const hasLogo = def.elements.some(
@@ -61,7 +77,8 @@ export function navbarMenuLayout(def: ComponentDef, available: number): Componen
 /** Cada estrategia automática es una función de la sección y el ancho disponible. Una nueva es una entrada nueva. */
 export const STRATEGIES: Record<AutoStrategy, (def: ComponentDef, available: number, block: BlockInstance) => ComponentDef> = {
   scale: autoLayout,
-  stack: stackLayout,
+  // Una sección con fondo propio (a todo lo ancho) lleva su contenido separado de los bordes.
+  stack: (def, available, block) => stackLayout(def, available, block.box?.backdrop || block.box?.span === "screen" ? 16 : 0),
   // Lo que va al menú sale de la sección; la cabecera se organiza limpia y horizontal.
   menu: (def, available, block) => navbarMenuLayout(menuSplit(def, block.menu ?? defaultMenu(def)).rest, available),
 };

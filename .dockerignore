@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.cache
+.cms-data
+.env*
+!.env.example
+*.tsbuildinfo
+.claude
+.agents
+docs
+db/tests
+Dockerfile*
+deploy
+Jenkinsfile*

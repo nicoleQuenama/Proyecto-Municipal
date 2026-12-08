@@ -36,13 +36,14 @@ async function workBranch(tx: Tx, scope: Scope): Promise<string> {
 export async function readVersions(tx: Tx, scope: Scope, userId: string): Promise<VersionsPayload> {
   await ensureInitialVersion(tx, scope, userId);
   const mine = await workBranch(tx, scope);
-  const [branches, commits, pullRequests] = [await listBranches(tx, scope), await listCommits(tx, scope), await listPullRequests(tx, scope)];
+  // Lecturas independientes: se piden juntas (en una transacción viajan encadenadas, sin esperar cada respuesta; con la base remota, cada espera cuesta ~140 ms).
+  const [branches, commits, pullRequests, releases, issues] = await Promise.all([listBranches(tx, scope), listCommits(tx, scope), listPullRequests(tx, scope), listReleases(tx, scope), readIssues(tx, scope)]);
   return {
     branches: branches.map((branch) => ({ name: branch.name, author: branch.ownerName ?? MAIN_AUTHOR, base: branch.baseName })),
     commits,
     pullRequests,
-    releases: await listReleases(tx, scope),
+    releases,
     mine,
-    ...(await readIssues(tx, scope)),
+    ...issues,
   };
 }

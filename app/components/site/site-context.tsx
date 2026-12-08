@@ -1,16 +1,21 @@
 "use client";
 
+import { forDevice } from "../responsive/device-style";
+import { ViewportContext } from "../viewport/viewport-context";
+
 import {
   createContext,
   useContext,
   useReducer,
   useCallback,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type Dispatch,
   type ReactNode,
+  type RefObject,
 } from "react";
+import { createSiteStore, SiteStoreContext } from "./site-selector";
 import { guardAction } from "../auth/guard-actions";
 import { useAuth } from "../auth/auth-context";
 import { INITIAL_SITE } from "./initial-site";
@@ -30,6 +35,14 @@ import type { Page, SiteAction, SiteState } from "./types";
 // no se vuelve a renderizar cuando cambia el sitio.
 const StateContext = createContext<SiteState | null>(null);
 const DispatchContext = createContext<Dispatch<SiteAction> | null>(null);
+// Porciones del sitio que cambian pocas veces: quien solo lee una de ellas no se redibuja con los demás cambios
+// (mover un elemento no cambia las fuentes de datos ni la página en que se está).
+const SourcesContext = createContext<SiteState["sources"] | null>(null);
+const ComponentsContext = createContext<SiteState["components"] | null>(null);
+const PagesContext = createContext<SiteState["pages"] | null>(null);
+const CurrentPageIdContext = createContext<string | null>(null);
+/** Una referencia estable al sitio actual: leerla no suscribe, así que no hace que quien la lee se redibuje con cada cambio. */
+const StateRefContext = createContext<RefObject<SiteState> | null>(null);
 
 /** Un aviso breve que se quita solo; si llegan muchos seguidos (al arrastrar) se muestra uno solo. */
 function useNotice() {
@@ -56,9 +69,13 @@ export function SiteProvider({ children, initial = INITIAL_SITE, persist = true 
   // Con acceso limitado, cada cambio pasa antes por el alcance de la persona (ver `guardAction`).
   const { currentUser } = useAuth();
   const latest = useRef(state);
-  useEffect(() => {
+  // El almacén con selectores se actualiza antes de que se dibuje lo de abajo, para que nadie lea algo viejo.
+  const [store] = useState(() => createSiteStore(state));
+  store.sync(state);
+  useLayoutEffect(() => {
     latest.current = state;
-  }, [state]);
+    store.notify();
+  }, [state, store]);
   // Todo cambio se anota para poder deshacerlo y rehacerlo (Ctrl+Z, Ctrl+Mayús+Z) hasta muchos pasos atrás.
   const load = useCallback((saved: SiteState) => rawDispatch({ type: "project/load", state: saved }), []);
   const history = useHistory(latest, load);
@@ -77,6 +94,12 @@ export function SiteProvider({ children, initial = INITIAL_SITE, persist = true 
 
   return (
     <StateContext value={state}>
+      <SiteStoreContext value={store}>
+      <StateRefContext value={latest}>
+      <SourcesContext value={state.sources}>
+      <ComponentsContext value={state.components}>
+      <PagesContext value={state.pages}>
+      <CurrentPageIdContext value={state.currentPageId}>
       <DispatchContext value={dispatch}>
         <SiteSyncContext value={sync}>
         <HistoryContext value={history.controls}>
@@ -97,6 +120,12 @@ export function SiteProvider({ children, initial = INITIAL_SITE, persist = true 
         </HistoryContext>
         </SiteSyncContext>
       </DispatchContext>
+      </CurrentPageIdContext>
+      </PagesContext>
+      </ComponentsContext>
+      </SourcesContext>
+      </StateRefContext>
+      </SiteStoreContext>
     </StateContext>
   );
 }
@@ -107,10 +136,38 @@ export function useSite(): SiteState {
   return state;
 }
 
+/**
+ * El sitio «de ahora», sin suscribirse: para leerlo al ocurrir algo (un clic, un efecto) y no al dibujar.
+ * Cientos de elementos de la página lo necesitan solo así; con `useSite()` todos se redibujarían en cada cambio.
+ */
+export function useSiteRef(): RefObject<SiteState> {
+  const ref = useContext(StateRefContext);
+  if (!ref) throw new Error("Debe usarse dentro de <SiteProvider>");
+  return ref;
+}
+
+function useSlice<T>(slice: React.Context<T | null>): T {
+  const value = useContext(slice);
+  if (value === null) throw new Error("Debe usarse dentro de <SiteProvider>");
+  return value;
+}
+
+/** Las fuentes de datos: solo se redibuja quien la usa cuando cambian las fuentes. */
+export const useSources = () => useSlice(SourcesContext);
+/** Los componentes del sitio. */
+export const useComponents = () => useSlice(ComponentsContext);
+/** Las páginas del sitio. */
+export const usePages = () => useSlice(PagesContext);
+/** El id de la página que se está viendo. */
+export const useCurrentPageId = () => useSlice(CurrentPageIdContext);
+
 export function useSiteDispatch(): Dispatch<SiteAction> {
   const dispatch = useContext(DispatchContext);
+  const device = useContext(ViewportContext)?.device ?? "desktop";
+  // En tablet o móvil el formato que se cambia es el de ese dispositivo: no debe cambiar también el de escritorio.
+  const forThisDevice = useCallback<Dispatch<SiteAction>>((action) => dispatch?.(forDevice(action, device)), [dispatch, device]);
   if (!dispatch) throw new Error("Debe usarse dentro de <SiteProvider>");
-  return dispatch;
+  return forThisDevice;
 }
 
 /** La página que se está editando ahora mismo. */

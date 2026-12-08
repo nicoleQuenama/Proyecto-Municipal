@@ -202,6 +202,15 @@ const INSPECTOR_BRIDGE = `
 })();
 `;
 
+/**
+ * La tipografía del sitio (Geist): el iframe no hereda las fuentes de la página que lo contiene, y sin esto el texto
+ * saldría con la del navegador (serif) y los botones y campos con la del sistema. El CSS del usuario va después y manda.
+ */
+const PAGE_FONT_URL = "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap";
+const PAGE_FONT_CSS = `:where(html, body) { font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+:where(button, input, select, textarea) { font-family: inherit; }
+:where(svg text) { font-family: inherit; }`;
+
 /** Evita que el contenido del usuario cierre antes de tiempo la etiqueta que lo contiene. */
 const inside = (tag: "script" | "style", content: string) =>
   content.replace(new RegExp(`</${tag}`, "gi"), `<\/${tag}`);
@@ -217,12 +226,16 @@ export function buildSrcDoc(code: CodeSource, libraries: Library[], origin: stri
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${PAGE_FONT_URL}">
 <script>${inside("script", CONSOLE_BRIDGE)}</script>
 <script>${API_BRIDGE}</script>
 ${code.tailwind ? `<script src="${origin}/api/vendor/tailwind"></script>` : ""}
 <script type="importmap">${inside("script", importMap)}</script>
 <style${code.tailwind ? ' type="text/tailwindcss"' : ""}>
 html, body { margin: 0; height: auto !important; min-height: 0 !important; overflow: hidden; }
+${PAGE_FONT_CSS}
 ${variables}
 ${inside("style", shared.globalCss)}
 ${inside("style", code.css)}

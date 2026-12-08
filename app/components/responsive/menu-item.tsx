@@ -1,5 +1,6 @@
 "use client";
 
+import { MenuSearch } from "./menu-search";
 import type { ReactNode } from "react";
 import { useBehaviors } from "../behaviors/use-behaviors";
 import type { Behavior } from "../behaviors/types";
@@ -51,9 +52,6 @@ export function MenuItem({ element, blockId, link, behaviors, live, background, 
   const interactive = (live && (link !== undefined || props.onClick !== undefined)) || isSearch;
 
   const activate = () => {
-    if (isSearch) {
-      window.dispatchEvent(new CustomEvent("cms:open-search", { detail: { query: "" } }));
-    }
     if (link) onFollow(link, element.id);
     props.onClick?.();
     onDone();
@@ -64,23 +62,7 @@ export function MenuItem({ element, blockId, link, behaviors, live, background, 
       element.text?.trim() === "⌕" || !element.text?.trim()
         ? "Buscar trámites y servicios..."
         : element.text.trim();
-    return (
-      <li className="py-2 border-b border-current/15" ref={ref as never}>
-        <button
-          type="button"
-          data-menu-item=""
-          onClick={activate}
-          className="flex w-full items-center gap-2.5 rounded-lg border border-current/25 bg-current/10 px-3.5 py-2.5 text-sm text-left transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
-          style={{ color: panelText(background, element.color, color) }}
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <span className="flex-1 opacity-90">{searchText}</span>
-        </button>
-      </li>
-    );
+    return <MenuSearch placeholder={searchText} background={background} color={color} onDone={onDone} />;
   }
 
   if (isButton) {

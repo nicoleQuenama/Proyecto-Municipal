@@ -20,7 +20,7 @@ const BranchContext = createContext<BranchValue | null>(null);
 const isFresh = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("fresh");
 
 /** Cada cuánto se pregunta si llegaron pull requests nuevas o ya se decidió alguna. */
-const REFRESH_MS = 15_000;
+const REFRESH_MS = 60_000;
 
 /** Dice qué rama se edita. Va por encima del sitio: el sitio que se carga y se guarda es el de esa rama. */
 export function BranchProvider({ children }: { children: ReactNode }) {
@@ -42,7 +42,8 @@ export function BranchProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const first = setTimeout(reload, 0);
-    const timer = setInterval(reload, REFRESH_MS);
+    // Con la pestaña oculta no se pregunta: cada consulta de versiones cuesta varias idas y vueltas a la base de datos.
+    const timer = setInterval(() => !document.hidden && reload(), REFRESH_MS);
     return () => {
       clearTimeout(first);
       clearInterval(timer);

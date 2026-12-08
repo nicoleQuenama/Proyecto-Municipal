@@ -1,6 +1,7 @@
 import { freshness } from "./cache-strategies";
 import { requestKey, type PageParams } from "./build-request";
 import { fetchSource } from "./fetch-source";
+import { queued } from "./request-queue";
 import type { DataSource, SourceState } from "./types";
 
 /** Respuestas por petición, fuera de React: varias piezas que usan la misma fuente comparten una sola petición. */
@@ -40,7 +41,7 @@ export function load(source: DataSource, force = false, params: PageParams = {})
 
   pending.add(key);
   emit();
-  fetchSource(source, force, params)
+  queued(() => fetchSource(source, force, params))
     .then((data) => set(key, { status: "ready", data, at: Date.now() }))
     .catch((error) => set(key, { status: "error", message: error instanceof Error ? error.message : "Error", data: previous }))
     .finally(() => {

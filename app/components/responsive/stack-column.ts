@@ -1,17 +1,20 @@
-import type { CanvasElement } from "../site/types";
-import { stackOrder } from "./stack-order";
 import { FIT } from "./stack-sizes";
+import { boundsOf, xyCut, type Group } from "./stack-groups";
+import { gridColumns, placeGrid, splitLead } from "./stack-grid";
 import type { StackNode } from "./stack-tree";
 import type { Frame } from "./types";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-/** Espacio entre dos elementos seguidos: el que tenían originalmente, entre 8 y 32 px. */
+/** Espacio entre dos bloques seguidos: el que tenían originalmente, entre 8 y 32 px. */
 const GAP = { min: 8, max: 32, fallback: 16 };
 const PANEL_PADDING_MAX = 24;
 
-const gapBetween = (prev: CanvasElement, next: CanvasElement) => {
-  const original = next.y - (prev.y + prev.height);
+type Out = Map<string, Frame>;
+
+const gapBetween = (prev: Group, next: Group) => {
+  const before = boundsOf(prev);
+  const original = boundsOf(next).y - (before.y + before.height);
   return original > 0 ? clamp(original, GAP.min, GAP.max) : GAP.fallback;
 };
 
@@ -22,8 +25,23 @@ function panelPadding(node: StackNode) {
   return { x: clamp(left, 0, PANEL_PADDING_MAX), y: clamp(top, 0, PANEL_PADDING_MAX) };
 }
 
-/** Coloca un nodo (y lo que lleva dentro) en la columna; devuelve el alto que ocupa. */
-function place(node: StackNode, x: number, y: number, width: number, out: Map<string, Frame>): number {
+/** Lo que mide un botón según su texto: el texto más 20 px a cada lado (así no queda un botón enorme con una palabra). */
+const labelWidth = (node: StackNode): number => {
+  const label = node.children.map((child) => child.el).filter((el) => el.text?.trim()).sort((a, b) => b.text.length - a.text.length)[0];
+  return label ? Math.ceil(label.text.length * label.fontSize * (label.bold ? 0.62 : 0.56)) + 40 : Infinity;
+};
+
+const BUTTON = { maxHeight: 64, maxWidth: 300 };
+const isButton = (node: StackNode) => node.children.length > 0 && node.el.height <= BUTTON.maxHeight && node.el.width <= BUTTON.maxWidth;
+
+/** Un elemento suelto sin alto (una barra decorativa) no ocupa sitio en la columna. */
+const takesNoSpace = (group: Group, width: number) =>
+  group.kind === "leaf" && group.node.children.length === 0 && FIT[group.node.el.kind](group.node.el, width).height === 0;
+
+/** Coloca un nodo (y lo que lleva dentro, si es un panel) en la columna; devuelve el alto que ocupa. */
+function placeNode(node: StackNode, x: number, y: number, available: number, out: Out): number {
+  // Un botón (panel bajo y angosto con su texto) conserva su ancho: estirado a toda la pantalla no tiene sentido.
+  const width = isButton(node) ? Math.min(node.el.width, available, labelWidth(node)) : available;
   if (node.children.length === 0) {
     const fit = FIT[node.el.kind](node.el, width);
     out.set(node.el.id, { x: x + Math.round((width - fit.width) / 2), y, ...fit });
@@ -36,115 +54,77 @@ function place(node: StackNode, x: number, y: number, width: number, out: Map<st
   return height;
 }
 
-const isCardNode = (node: StackNode) =>
-  node.children.length > 0 &&
-  (node.el.id.includes("-card") ||
-    node.el.id.includes("card-") ||
-    (node.el.role === "container" && (node.el.id.includes("-c") || node.el.id.includes("card"))));
-
-const getOptionKey = (node: StackNode): string | null => {
-  const match = node.el.id.match(/opt\d+/);
-  return match ? match[0] : null;
-};
-
-/** Pone los nodos uno bajo otro, a todo el ancho, en orden de lectura; devuelve el alto total. */
-export function layoutColumn(nodes: StackNode[], x: number, y: number, width: number, out: Map<string, Frame>): number {
-  const byEl = new Map(nodes.map((n) => [n.el, n]));
+/** Bloques uno bajo otro, a todo el ancho de la columna. */
+function placeRows(items: Group[], x: number, y: number, width: number, out: Out): number {
   let cursor = y;
-  let previous: CanvasElement | undefined;
-
-  const cardRoots = nodes.filter((n) => isCardNode(n));
-
-  // Si no hay tarjetas contenedoras, mantener el comportamiento clásico directo
-  if (cardRoots.length === 0) {
-    for (const el of stackOrder(nodes.map((n) => n.el))) {
-      const node = byEl.get(el)!;
-      if (node.children.length === 0 && FIT[el.kind](el, width).height === 0) {
-        out.set(el.id, { x, y: cursor, width: 0, height: 0 });
-        continue;
-      }
-      if (previous) cursor += gapBetween(previous, el);
-      cursor += place(node, x, cursor, width, out);
-      previous = el;
-    }
-    return cursor - y;
-  }
-
-  // Hay tarjetas: separamos los elementos anteriores, el grupo de tarjetas y los posteriores
-  const minCardY = Math.min(...cardRoots.map((c) => c.el.y));
-  const maxCardY = Math.max(...cardRoots.map((c) => c.el.y + c.el.height));
-
-  const beforeNodes = nodes.filter((n) => !isCardNode(n) && n.el.y < minCardY + 10);
-  const afterNodes = nodes.filter((n) => !isCardNode(n) && n.el.y >= maxCardY - 10);
-
-  // 1. Elementos previos a las tarjetas
-  for (const el of stackOrder(beforeNodes.map((n) => n.el))) {
-    const node = byEl.get(el)!;
-    if (node.children.length === 0 && FIT[el.kind](el, width).height === 0) {
-      out.set(el.id, { x, y: cursor, width: 0, height: 0 });
+  let previous: Group | undefined;
+  for (const item of items) {
+    if (takesNoSpace(item, width)) {
+      placeGroup(item, x, cursor, width, out);
       continue;
     }
-    if (previous) cursor += gapBetween(previous, el);
-    cursor += place(node, x, cursor, width, out);
-    previous = el;
+    if (previous) cursor += gapBetween(previous, item);
+    cursor += placeGroup(item, x, cursor, width, out);
+    previous = item;
   }
-
-  // 2. Tarjetas: 3 columnas en PC (>=960px), 2 columnas en tablet y móvil (<960px)
-  if (previous) cursor += GAP.fallback;
-  const cardsStartY = cursor;
-
-  const cardCols = width >= 960 ? 3 : 2;
-  const cardGap = width < 480 ? 8 : 16;
-  const cardWidth = Math.max(120, Math.floor((width - (cardCols - 1) * cardGap) / cardCols));
-
-  // Agrupar tarjetas por opción (opt1, opt2, opt3...) o grupo por defecto
-  const optionGroups = new Map<string, StackNode[]>();
-  for (const card of cardRoots) {
-    const key = getOptionKey(card) ?? "default";
-    const list = optionGroups.get(key) ?? [];
-    list.push(card);
-    optionGroups.set(key, list);
-  }
-
-  let maxOptionHeight = 0;
-  for (const [, groupCards] of optionGroups) {
-    groupCards.sort((a, b) => (Math.abs(a.el.y - b.el.y) > 10 ? a.el.y - b.el.y : a.el.x - b.el.x));
-    let optCursor = cardsStartY;
-
-    for (let c = 0; c < groupCards.length; c += cardCols) {
-      const row = groupCards.slice(c, c + cardCols);
-      const rowHeights: number[] = [];
-      for (let colIdx = 0; colIdx < row.length; colIdx++) {
-        const cardNode = row[colIdx];
-        const cardX = x + colIdx * (cardWidth + cardGap);
-        const h = place(cardNode, cardX, optCursor, cardWidth, out);
-        rowHeights.push(h);
-      }
-      const maxH = Math.max(...rowHeights);
-      for (const cardNode of row) {
-        const frame = out.get(cardNode.el.id);
-        if (frame) out.set(cardNode.el.id, { ...frame, height: maxH });
-      }
-      optCursor += maxH;
-      if (c + cardCols < groupCards.length) optCursor += cardGap;
-    }
-    maxOptionHeight = Math.max(maxOptionHeight, optCursor - cardsStartY);
-  }
-
-  cursor = cardsStartY + maxOptionHeight;
-  previous = cardRoots[cardRoots.length - 1].el;
-
-  // 3. Elementos posteriores a las tarjetas
-  for (const el of stackOrder(afterNodes.map((n) => n.el))) {
-    const node = byEl.get(el)!;
-    if (node.children.length === 0 && FIT[el.kind](el, width).height === 0) {
-      out.set(el.id, { x, y: cursor, width: 0, height: 0 });
-      continue;
-    }
-    if (previous) cursor += gapBetween(previous, el);
-    cursor += place(node, x, cursor, width, out);
-    previous = el;
-  }
-
   return cursor - y;
+}
+
+/** Las tarjetas de una fila quedan del mismo alto: la que es un panel se estira. */
+function stretch(item: Group, height: number, out: Out) {
+  if (item.kind !== "leaf") return;
+  const frame = out.get(item.node.el.id);
+  if (frame && item.node.children.length > 0) out.set(item.node.el.id, { ...frame, height });
+}
+
+/** Un campo y sus botones (buscador + «ir») se quedan en la misma fila: el campo toma lo que sobra y los botones, su ancho. */
+const INLINE = { maxHeight: 72, compactWidth: 120, gap: 8 };
+function inlineRow(items: Group[]): number | null {
+  if (items.length < 2 || items.length > 3) return null;
+  const boxes = items.map(boundsOf);
+  if (boxes.some((b) => b.height > INLINE.maxHeight)) return null;
+  const flexible = boxes.findIndex((b) => b.width > INLINE.compactWidth);
+  const compact = boxes.every((b, i) => i === flexible || b.width <= INLINE.compactWidth);
+  return flexible >= 0 && compact ? flexible : null;
+}
+
+function placeInline(items: Group[], flexible: number, x: number, y: number, width: number, out: Out): number {
+  const natural = items.map((item, i) => (i === flexible ? 0 : boundsOf(item).width));
+  const room = width - natural.reduce((a, b) => a + b, 0) - INLINE.gap * (items.length - 1);
+  let cursor = x;
+  const heights = items.map((item, i) => {
+    const w = i === flexible ? Math.max(room, INLINE.compactWidth) : natural[i];
+    const h = placeGroup(item, cursor, y, w, out);
+    cursor += w + INLINE.gap;
+    return h;
+  });
+  const tallest = Math.max(...heights);
+  items.forEach((item) => stretch(item, tallest, out));
+  return tallest;
+}
+
+function placeGroup(group: Group, x: number, y: number, width: number, out: Out): number {
+  if (group.kind === "leaf") return placeNode(group.node, x, y, width, out);
+  if (group.kind === "rows") return placeRows(group.items, x, y, width, out);
+  // Una columna más ancha que la pantalla (el título de una cabecera) no puede ir al lado de otra: todo en fila.
+  if (group.items.some((item) => boundsOf(item).width > width)) return placeRows(group.items, x, y, width, out);
+  const inline = inlineRow(group.items);
+  if (inline !== null) return placeInline(group.items, inline, x, y, width, out);
+  const { lead, rest } = splitLead(group.items);
+  const columns = gridColumns(rest, width);
+  if (columns === 1) return placeRows(group.items, x, y, width, out);
+  const head = lead ? placeGroup(lead, x, y, width, out) + gapBetween(lead, rest[0]) : 0;
+  const body = placeGrid(rest, columns, x, y + head, width, {
+    place: (item, cx, cy, cw) => placeGroup(item, cx, cy, cw, out),
+    stretch: (item, height) => stretch(item, height, out),
+  });
+  return head + body;
+}
+
+/**
+ * Pone los nodos en una sola columna a todo el ancho: deduce filas y columnas por los huecos entre elementos, apila las
+ * filas y reparte en rejilla las piezas parecidas (tarjetas, columnas de enlaces) según el ancho. Devuelve el alto total.
+ */
+export function layoutColumn(nodes: StackNode[], x: number, y: number, width: number, out: Out): number {
+  return placeGroup(xyCut(nodes), x, y, width, out);
 }

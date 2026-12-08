@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { peek } from "../data-sources/source-store";
 import { useRepeatIndex } from "../data-sources/repeat-context";
-import { useSite } from "../site/site-context";
+import { usePages, useSources } from "../site/site-context";
 import type { BlockInstance } from "../site/types";
 import type { LinkTarget } from "../navigation/types";
 import { inferredParams, resolveLinkParams } from "./link-values";
@@ -15,7 +15,8 @@ import { usePageParams } from "./params-context";
  * los textos escritos y los datos de la copia de la sección que se está viendo.
  */
 export function useLinkResolver(block: BlockInstance) {
-  const { sources, pages } = useSite();
+  const sources = useSources();
+  const pages = usePages();
   const index = useRepeatIndex();
   const params = usePageParams();
 

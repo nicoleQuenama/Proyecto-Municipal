@@ -10,7 +10,9 @@ const MIN_CONTRAST = 3;
 
 /** Los canales 0–255 de un color `#rgb` o `#rrggbb`; `null` si es otra cosa (rgba, variable, degradado…). */
 function channels(color: string): [number, number, number] | null {
-  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim())?.[1];
+  // `var(--nombre, #00A7D6)`: sin conocer la variable, vale su valor de respaldo.
+  const plain = /^var\(\s*--[\w-]+\s*,\s*(#[0-9a-f]{3,6})\s*\)$/i.exec(color.trim())?.[1] ?? color;
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(plain.trim())?.[1];
   if (!hex) return null;
   const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number];
@@ -34,13 +36,13 @@ export function contrast(a: string, b: string): number | null {
 
 import { SECTION_KEY } from "../site/types";
 
-/** El fondo del panel: el elegido, el de la sección, el del rectángulo que la cubre o blanco. */
+/** El fondo del panel: el elegido, el del rectángulo que cubre la sección (lo que se ve), el de la sección o blanco. */
 export function panelBackground(view: ComponentDef, config: MenuConfig, sectionBackground?: string): string {
   if (config.panelBackground) return config.panelBackground;
-  if (sectionBackground) return sectionBackground;
   const size = { width: view.width, height: view.height };
   const backdrop = view.elements.find((e) => e.kind === "rect" && !e.hidden && !NO_FILL.has(e.fill) && isBackdrop(e, size));
   if (backdrop?.fill) return backdrop.fill;
+  if (sectionBackground) return sectionBackground;
 
   const gradientRect = view.elements.find((e) => e.kind === "rect" && !e.hidden && e.fill?.includes("gradient"));
   if (gradientRect?.fill) return gradientRect.fill;
@@ -54,7 +56,8 @@ export function panelBackground(view: ComponentDef, config: MenuConfig, sectionB
 
 /** El color del texto: el elegido; si no, el del elemento, salvo que no se lea sobre el fondo (entonces claro u oscuro). */
 export function panelText(background: string, preferred: string, chosen?: string): string {
-  if (chosen) return chosen;
+  // Lo elegido solo vale si se lee sobre el fondo; si no (blanco sobre blanco), se calcula uno que sí.
+  if (chosen && (contrast(background, chosen) ?? Infinity) >= MIN_CONTRAST) return chosen;
   if (
     background?.includes("gradient") ||
     background?.includes("celeste") ||

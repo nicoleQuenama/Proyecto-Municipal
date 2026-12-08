@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useLayoutEffect,
   useEffect,
   useMemo,
   useRef,
@@ -29,7 +30,7 @@ const NOTICE_MS = 4000;
 /** Lo que se mueve el puntero (px) para que un clic sobre el ícono no cuente como arrastre. */
 const DRAG_THRESHOLD = 6;
 
-interface Connecting {
+export interface Connecting {
   from: Point;
   to: Point;
 }
@@ -37,15 +38,8 @@ interface Connecting {
 interface NavigationContextValue {
   mode: NavMode;
   setMode: (mode: NavMode) => void;
-  /** La flecha que se está arrastrando, si hay una. */
-  connecting: Connecting | null;
-  /** El destino que hay bajo la flecha ahora mismo ("page:servicios", "external"). */
-  hotDrop: string | null;
   /** Empieza una flecha desde un elemento: al soltarla sobre una página la enlaza; si no se arrastra, abre el editor. */
   startConnect: (element: ElementRef, from: Point) => void;
-  /** El elemento cuyo enlace se edita ahora, si hay uno. */
-  linkEditor: LinkEditorTarget | null;
-  closeLinkEditor: () => void;
   /** La transición que se está reproduciendo y un contador que cambia con cada navegación. */
   transition: Transition | null;
   transitionKey: number;
@@ -60,6 +54,22 @@ interface NavigationContextValue {
 }
 
 export const NavigationContext = createContext<NavigationContextValue | null>(null);
+
+/**
+ * El gesto de conectar un elemento con una página (la flecha que sigue al puntero) cambia en cada movimiento: va aparte,
+ * para que no redibuje todas las secciones de la página a cada pixel que se mueve el ratón.
+ */
+export interface ConnectionValue {
+  /** La flecha que se está arrastrando, si hay una. */
+  connecting: Connecting | null;
+  /** El destino que hay bajo la flecha ahora mismo ("page:servicios", "external"). */
+  hotDrop: string | null;
+  /** El elemento cuyo enlace se edita ahora, si hay uno. */
+  linkEditor: LinkEditorTarget | null;
+  closeLinkEditor: () => void;
+}
+const ConnectionContext = createContext<ConnectionValue>({ connecting: null, hotDrop: null, linkEditor: null, closeLinkEditor: () => {} });
+export const useConnection = () => useContext(ConnectionContext);
 
 export function useNavigation() {
   const ctx = useContext(NavigationContext);
@@ -87,6 +97,8 @@ export function NavigationProvider({ children, initialMode = "edit", locked = fa
   // Los parámetros con que se llegó a una página dinámica al seguir un enlace.
   const [modal, setModal] = useState<OpenModal | null>(null);
   const [visit, setVisit] = useState<{ pageId: string; values: RouteValues } | null>(null);
+  // Las páginas por las que se pasó al probar el sitio: «volver» regresa a la anterior.
+  const trail = useRef<{ pageId: string; values: RouteValues }[]>([]);
   const source = useRef<ElementRef | null>(null);
   const origin = useRef<Point | null>(null);
   const noticeTimer = useRef<number | undefined>(undefined);
@@ -111,6 +123,7 @@ export function NavigationProvider({ children, initialMode = "edit", locked = fa
       setTransition(null); // la primera página de una vista previa no se anima
       setVisit(null);
       setModal(null);
+      trail.current = [];
       setModeState(next);
     },
     [stopConnecting, locked, initialMode],
@@ -133,8 +146,16 @@ export function NavigationProvider({ children, initialMode = "edit", locked = fa
 
   const closeModal = useCallback(() => setModal(null), []);
 
+  // Lo que `followLink` necesita se lee al seguir el enlace: así su identidad no cambia con cada edición de las páginas
+  // (si cambiara, todo lo que usa la navegación —cada sección de la página— se redibujaría con cada cambio).
+  const live = useRef({ pages, currentPageId, params, defaultTransition: navigation.defaultTransition });
+  useLayoutEffect(() => {
+    live.current = { pages, currentPageId, params, defaultTransition: navigation.defaultTransition };
+  });
+
   const followLink = useCallback(
     (link: LinkTarget) => {
+      const { pages, currentPageId, params, defaultTransition } = live.current;
       if (link.kind === "close-modal") return setModal(null);
       if (link.kind === "modal") return setModal(openModalFor(link, pages));
       if (link.kind === "external") {
@@ -174,13 +195,37 @@ export function NavigationProvider({ children, initialMode = "edit", locked = fa
         );
       }
       if (target.id === currentPageId && JSON.stringify(values) === JSON.stringify(params)) return;
+      trail.current.push({ pageId: currentPageId, values: params });
       setVisit({ pageId: target.id, values });
-      setTransition(resolveTransition(link, navigation.defaultTransition));
+      setTransition(resolveTransition(link, defaultTransition));
       setTransitionKey((key) => key + 1);
       dispatch({ type: "page/select", id: link.pageId });
     },
-    [currentPageId, pages, params, navigation.defaultTransition, dispatch, notify],
+    [dispatch, notify],
   );
+
+  // Una página nueva se abre arriba, como en cualquier sitio: no a la altura en que estaba la anterior.
+  useEffect(() => {
+    if (mode !== "preview" || transitionKey === 0) return;
+    window.scrollTo(0, 0);
+    document.querySelectorAll<HTMLElement>("[data-site-page]").forEach((page) => {
+      for (let node: HTMLElement | null = page; node; node = node.parentElement) if (node.scrollTop > 0) node.scrollTop = 0;
+    });
+  }, [transitionKey, mode]);
+
+  // «Volver»: cualquier botón (con un código que lance este evento) regresa a la página anterior.
+  useEffect(() => {
+    const onBack = () => {
+      const previous = trail.current.pop();
+      if (!previous) return;
+      setVisit(previous);
+      setTransition(null);
+      setTransitionKey((key) => key + 1);
+      dispatch({ type: "page/select", id: previous.pageId });
+    };
+    window.addEventListener("cms:back", onBack);
+    return () => window.removeEventListener("cms:back", onBack);
+  }, [dispatch]);
 
   const isConnecting = connecting !== null;
 
@@ -231,15 +276,12 @@ export function NavigationProvider({ children, initialMode = "edit", locked = fa
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mode, isConnecting, stopConnecting, setMode]);
 
+  const connection = useMemo<ConnectionValue>(() => ({ connecting, hotDrop, linkEditor, closeLinkEditor }), [connecting, hotDrop, linkEditor, closeLinkEditor]);
   const value = useMemo<NavigationContextValue>(
     () => ({
       mode,
       setMode,
-      connecting,
-      hotDrop,
       startConnect,
-      linkEditor,
-      closeLinkEditor,
       transition,
       transitionKey,
       followLink,
@@ -248,12 +290,14 @@ export function NavigationProvider({ children, initialMode = "edit", locked = fa
       modal,
       closeModal,
     }),
-    [modal, closeModal, mode, setMode, connecting, hotDrop, startConnect, linkEditor, closeLinkEditor, transition, transitionKey, followLink, params, notice],
+    [modal, closeModal, mode, setMode, startConnect, transition, transitionKey, followLink, params, notice],
   );
 
   return (
     <NavigationContext value={value}>
-      <ParamsContext value={params}>{children}</ParamsContext>
+      <ConnectionContext value={connection}>
+        <ParamsContext value={params}>{children}</ParamsContext>
+      </ConnectionContext>
     </NavigationContext>
   );
 }

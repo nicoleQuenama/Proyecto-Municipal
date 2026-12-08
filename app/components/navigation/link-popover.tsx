@@ -6,14 +6,14 @@ import { TopLayer } from "../ui/top-layer";
 import { useDismiss } from "../ui/use-dismiss";
 import { LinkEditor } from "./link-editor";
 import { elementLabel } from "./links";
-import { useNavigation } from "./navigation-context";
+import { useConnection } from "./navigation-context";
 
 const WIDTH = 288;
 const MARGIN = 12;
 
 /** El editor del enlace de un elemento, junto al ícono que se pulsó. */
 export function LinkPopover() {
-  const { linkEditor, closeLinkEditor } = useNavigation();
+  const { linkEditor, closeLinkEditor } = useConnection();
   const { components } = useSite();
   const dispatch = useSiteDispatch();
   const ref = useRef<HTMLDivElement>(null);

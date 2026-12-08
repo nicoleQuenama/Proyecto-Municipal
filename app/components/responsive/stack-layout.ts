@@ -28,24 +28,26 @@ const smallerFont = (size: number, factor: number) => (size > BIG_FONT ? Math.ma
  * Apila la sección en una sola columna del ancho disponible: conserva el fondo estirado, pone cada fila de
  * elementos uno bajo otro (de arriba abajo, de izquierda a derecha) y mantiene dentro de su panel lo que estaba encima.
  */
-export function stackLayout(def: ComponentDef, available: number): ComponentDef {
-  if (def.width <= available) return def;
+export function stackLayout(def: ComponentDef, available: number, inset = 0, fill = false): ComponentDef {
+  if (def.width <= available && !fill) return def;
 
   const shown = def.elements.filter((e) => !e.hidden);
   const backdrop = findBackdrop(def, shown);
   const content = shown.filter((e) => e !== backdrop);
   if (content.length === 0) return autoLayout(def, available);
 
-  const side = backdrop ? clamp(Math.min(...content.map((e) => e.x)), SIDE.min, SIDE.max) : 0;
+  const side = Math.max(inset, backdrop ? clamp(Math.min(...content.map((e) => e.x)), SIDE.min, SIDE.max) : 0);
   const top = clamp(Math.min(...content.map((e) => e.y)), EDGE.min, EDGE.max);
   const bottom = clamp(def.height - Math.max(...content.map((e) => e.y + e.height)), EDGE.min, EDGE.max);
 
+  // Las letras se achican antes de medir: así cada caja ocupa lo que de verdad ocupa su texto (no el alto del tamaño grande).
+  const factor = Math.max(MIN_FONT_FACTOR, available / def.width);
+  const smaller = new Map(content.map((e) => [e.id, { ...e, fontSize: smallerFont(e.fontSize, factor) }]));
   const frames = new Map<string, Frame>();
-  const used = layoutColumn(buildTree(content), side, top, available - 2 * side, frames);
+  const used = layoutColumn(buildTree(content.map((e) => smaller.get(e.id)!)), side, top, available - 2 * side, frames);
   const height = top + used + bottom;
   if (backdrop) frames.set(backdrop.id, { x: 0, y: 0, width: available, height });
 
-  const factor = Math.max(MIN_FONT_FACTOR, available / def.width);
   const elements = def.elements.map((e) => {
     const frame = frames.get(e.id);
     return frame ? { ...e, ...frame, ...FREE, fontSize: smallerFont(e.fontSize, factor) } : e;

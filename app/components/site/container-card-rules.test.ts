@@ -543,7 +543,7 @@ describe("container-card-rules", () => {
       }
     });
 
-    it("se adapta a responsive mobile (360px) con fila de 2 cards por fila", () => {
+    it("se adapta a responsive mobile (360px) con las cards en una sola columna", () => {
       const def = createTramitesLeyesDecretos("decretos");
       const mobileDef = stackLayout(def, 360);
 
@@ -562,11 +562,10 @@ describe("container-card-rules", () => {
       expect(card3Root).toBeDefined();
       if (!cardRoot || !card2Root || !card3Root) throw new Error("cardRoot not found");
 
-      // 2 cards en la primera fila: comparten Y y c2 está a la derecha de c1
-      expect(cardRoot.y).toBe(card2Root.y);
-      expect(card2Root.x).toBeGreaterThan(cardRoot.x);
-      // La 3ra card salta a la siguiente fila:
-      expect(card3Root.y).toBeGreaterThan(cardRoot.y);
+      // Cada card ocupa el ancho de la columna: una bajo otra, alineadas a la izquierda
+      expect(card2Root.y).toBeGreaterThan(cardRoot.y);
+      expect(card3Root.y).toBeGreaterThan(card2Root.y);
+      expect(card2Root.x).toBe(cardRoot.x);
       expect(card3Root.x).toBe(cardRoot.x);
 
       // Los elementos hijos deben tener parentId en la definición original (exactamente 5: Categoría, Título, Info, Fecha, Botón)

@@ -306,6 +306,8 @@ export interface BlockInstance {
   elements?: Record<string, ElementOverride>;
   /** Diseño definido a mano para tablet o móvil; el dispositivo que falta se adapta solo. */
   responsive?: ResponsiveLayouts;
+  /** Formato propio de los elementos en tablet o móvil (colores, textos, letra…): no toca el de escritorio. */
+  deviceStyles?: Partial<Record<"tablet" | "mobile", Record<string, ElementOverride>>>;
   /** Cómo se adapta solo en cada dispositivo (escalar o apilar); sin elegir, la estrategia inteligente. */
   adapt?: AdaptChoices;
   /** El menú de la estrategia «Menú» (tablet y móvil). */

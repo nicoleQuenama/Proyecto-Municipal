@@ -1,0 +1,58 @@
+// CI/CD de Web Municipal — rama dev. Agente: server_104.68 (192.168.104.68). Credencial de GitHub: github-https (en el job).
+// Los secretos están en /opt/web-municipal/.env (plantilla: deploy/env.production.example).
+pipeline {
+  agent { label 'server_104.68' }
+
+  options {
+    timestamps()
+    disableConcurrentBuilds()
+    buildDiscarder(logRotator(numToKeepStr: '10'))
+  }
+
+  environment {
+    COMPOSE = 'docker compose -p web-municipal --env-file /opt/web-municipal/.env -f deploy/docker-compose.yml'
+  }
+
+  stages {
+    stage('Checkout') {
+      steps { checkout scm }
+    }
+
+    stage('Verificar configuración') {
+      steps {
+        sh 'test -f /opt/web-municipal/.env || { echo "Falta /opt/web-municipal/.env"; exit 1; }'
+        sh '$COMPOSE config -q'
+      }
+    }
+
+    stage('Construir imágenes') {
+      steps { sh '$COMPOSE build frontend backend' }
+    }
+
+    stage('Migrar base de datos') {
+      steps { sh '$COMPOSE --profile tools run --rm migrate' }
+    }
+
+    stage('Desplegar') {
+      steps { sh '$COMPOSE up -d --remove-orphans frontend backend redis' }
+    }
+
+    stage('Comprobar') {
+      steps {
+        sh '''
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:4002/ && nc -z 127.0.0.1 3003; then echo "OK"; exit 0; fi
+            sleep 5
+          done
+          $COMPOSE ps; $COMPOSE logs --tail=50 frontend backend
+          exit 1
+        '''
+      }
+    }
+  }
+
+  post {
+    always { sh 'docker image prune -f || true' }
+    failure { echo 'Despliegue fallido: revisa los logs de arriba.' }
+  }
+}

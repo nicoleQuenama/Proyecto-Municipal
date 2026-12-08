@@ -2,14 +2,14 @@ import postgres, { type Sql, type TransactionSql } from "postgres";
 
 export type Tx = TransactionSql;
 
-/** Un solo grupo de conexiones por proceso, aunque Next recargue los módulos en desarrollo. */
+/** Un solo grupo de conexiones por proceso (se conservan 10 min: abrir una conexión a la base remota cuesta ~1,6 s), aunque Next recargue los módulos en desarrollo. */
 const shared = globalThis as unknown as { portalDb?: Sql };
 
 function connect(): Sql {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Falta DATABASE_URL: la base de datos del portal no está configurada (ver .env.example).");
   // prepare: false → compatible con PgBouncer en modo transacción.
-  return postgres(url, { max: 10, idle_timeout: 20, prepare: false, onnotice: () => undefined });
+  return postgres(url, { max: 10, idle_timeout: 600, max_lifetime: 3600, connect_timeout: 30, prepare: false, onnotice: () => undefined });
 }
 
 export const db = (): Sql => (shared.portalDb ??= connect());
@@ -22,8 +22,13 @@ export const db = (): Sql => (shared.portalDb ??= connect());
  */
 export async function withOrg<T>(orgId: string, userId: string | null, work: (tx: Tx) => Promise<T>): Promise<T> {
   const result = await db().begin(async (tx) => {
-    await tx`select set_config('app.org_id', ${orgId}, true), set_config('app.user_id', ${userId ?? ""}, true)`;
-    return work(tx);
+    // Sin esperar su respuesta: viaja junto a las primeras consultas de `work` (una ida y vuelta menos por petición).
+    // Si fallara, la transacción se aborta y la siguiente consulta también falla.
+    const placed = tx`select set_config('app.org_id', ${orgId}, true), set_config('app.user_id', ${userId ?? ""}, true)`.execute();
+    placed.catch(() => undefined);
+    const result = await work(tx);
+    await placed;
+    return result;
   });
   return result as T;
 }

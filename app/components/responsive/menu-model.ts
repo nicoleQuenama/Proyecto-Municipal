@@ -52,12 +52,21 @@ export function defaultMenu(def: ComponentDef): MenuConfig {
   };
 }
 
+/** ¿Está `inner` dentro de `outer` (con un par de píxeles de tolerancia)? */
+const within = (inner: CanvasElement, outer: CanvasElement): boolean =>
+  inner.x >= outer.x - 2 && inner.y >= outer.y - 2 && inner.x + inner.width <= outer.x + outer.width + 2 && inner.y + inner.height <= outer.y + outer.height + 2;
+
+/** Un rectángulo vacío y pequeño bajo un elemento del menú (el fondo de un botón) se va con él; si no, quedaría suelto en la cabecera. */
+const isCompanion = (element: CanvasElement, items: CanvasElement[], def: ComponentDef): boolean =>
+  element.kind === "rect" && element.text.trim() === "" && element.width < def.width / 2 && items.some((item) => within(item, element));
+
 /** Separa la sección: lo que va dentro del menú (en orden de lectura) y lo que se queda en la cabecera. */
 export function menuSplit(def: ComponentDef, config: MenuConfig): { rest: ComponentDef; items: CanvasElement[] } {
   const inMenu = new Set(config.itemIds);
   const items = def.elements.filter((element) => inMenu.has(element.id) && fitsInMenu(element)).sort(readingOrder);
-  const shown = new Set(items.map((element) => element.id));
-  return { items, rest: { ...def, elements: def.elements.filter((element) => !shown.has(element.id)) } };
+  const gone = new Set(items.map((element) => element.id));
+  for (const element of def.elements) if (isCompanion(element, items, def)) gone.add(element.id);
+  return { items, rest: { ...def, elements: def.elements.filter((element) => !gone.has(element.id)) } };
 }
 
 export interface MenuSetup {

@@ -1,12 +1,12 @@
 "use client";
 
-import { useNavigation } from "./navigation-context";
+import { useConnection } from "./navigation-context";
 
 const ARROW_SIZE = 14;
 
 /** La flecha que acompaña al puntero mientras se conecta un elemento con una página. */
 export function ConnectionOverlay() {
-  const { connecting, hotDrop } = useNavigation();
+  const { connecting, hotDrop } = useConnection();
   if (!connecting) return null;
 
   const { from, to } = connecting;

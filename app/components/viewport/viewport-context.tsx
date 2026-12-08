@@ -50,7 +50,7 @@ interface ViewportContextValue {
   setUnitFilter: (unitId: string) => void;
 }
 
-const ViewportContext = createContext<ViewportContextValue | null>(null);
+export const ViewportContext = createContext<ViewportContextValue | null>(null);
 
 export function useViewport() {
   const ctx = useContext(ViewportContext);

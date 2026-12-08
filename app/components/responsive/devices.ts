@@ -24,4 +24,5 @@ export const contentWidth = (device: Device, margin: number = DEFAULT_MARGIN): n
 
 /** El ancho que tiene una sección para dibujarse en ese dispositivo, dado el margen lateral de la página. */
 export const availableWidth = (device: Device, margin: number = DEFAULT_MARGIN): number =>
-  contentWidth(device, margin) - BLOCK_PADDING;
+  // En tablet y móvil las secciones van en el flujo, sin relleno: el lienzo mide todo el ancho útil y la sección debe llenarlo (si no, queda pegada a un lado).
+  contentWidth(device, margin) - (isAdaptive(device) ? 0 : BLOCK_PADDING);

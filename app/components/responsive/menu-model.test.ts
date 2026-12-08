@@ -69,10 +69,11 @@ describe("menú responsive", () => {
 describe("colores del panel", () => {
   const dark = { ...header, elements: [newElement("rect", "fondo", { width: 900, height: 80, fill: "#0f172a" }), ...header.elements] };
 
-  it("usa el fondo elegido, el de la sección o el rectángulo que la cubre", () => {
+  it("usa el fondo elegido, el rectángulo visible que cubre la sección o el de la sección", () => {
     const config = defaultMenu(header);
     expect(panelBackground(dark, config)).toBe("#0f172a");
-    expect(panelBackground(dark, config, "#111111")).toBe("#111111");
+    expect(panelBackground(dark, config, "#111111")).toBe("#0f172a");
+    expect(panelBackground(header, config, "#111111")).toBe("#111111");
     expect(panelBackground(dark, { ...config, panelBackground: "#ff0000" }, "#111111")).toBe("#ff0000");
     expect(panelBackground(header, config)).toBe("#ffffff");
   });
